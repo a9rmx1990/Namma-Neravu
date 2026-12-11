@@ -1,0 +1,49 @@
+rules_version = '2';
+// Deny-all baseline. Clients only read; every sensitive write goes through Cloud Functions (ARCHITECTURE §3.1).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function isAdmin() { return hasProfile() && me().role == 'admin'; }
+    function isStaffOf(ngoId) { return hasProfile() && me().role == 'ngo_staff' && me().ngoId == ngoId; }
+
+    // S6/S11/S12: profiles (incl. private reliability) readable by self + admin only. Writes via functions.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      match /notifications/{id} {
+        allow read: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // Public NGO fields only; PAN, Darpan ID and documents live in the private subcollection.
+    match /ngos/{ngoId} {
+      allow read: if true;
+      match /private/{doc} {
+        allow read: if isStaffOf(ngoId) || isAdmin();
+      }
+    }
+
+    match /posts/{postId} {
+      allow read: if resource.data.status in ['published', 'full', 'closed']
+                  || isStaffOf(resource.data.ngoId) || isAdmin();
+    }
+
+    match /requests/{requestId} {
+      allow read: if isStaffOf(resource.data.ngoId) || isAdmin();
+    }
+
+    match /claims/{claimId} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid
+                  || isStaffOf(resource.data.ngoId) || isAdmin());
+    }
+
+    // S10: append-only, functions only.
+    match /auditLog/{id} {
+      allow read: if isAdmin();
+    }
+
+    match /needMap/{areaId} { allow read: if true; }
+    match /areas/{areaId} { allow read: if true; }
+  }
+}

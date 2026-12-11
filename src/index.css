@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-navy: #0f2949;
+  --color-navy-700: #1b3a62;
+  --color-blue: #0070c0;
+  --color-blue-50: #e9f2fb;
+  --color-green: #3a8e5c;
+  --color-green-700: #2b6b45; /* text-safe green: 4.5:1 on white and green-50 */
+  --color-green-50: #e8f3ec;
+  --color-orange: #f2a33a;
+  --color-orange-50: #fdf3e4;
+  --color-ink: #1f2a37;
+  --color-muted: #5a6675;
+  --color-line: #dce2ea;
+  --color-surface: #fcfdfe;
+  --color-card: #f3f5f8;
+  --color-danger: #b42318;
+  --color-danger-50: #fdecea;
+  --font-sans: Carlito, Calibri, 'Noto Sans Kannada', system-ui, sans-serif;
+  --font-display: Caladea, Cambria, 'Noto Sans Kannada', Georgia, serif;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-surface text-ink font-sans antialiased; font-size: 16px; line-height: 1.5; }
+  html[lang='kn'] body { line-height: 1.65; }
+  h1, h2, h3 { @apply font-display text-navy; text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; border-radius: 6px; }
+  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+}
+
+@utility btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-bold transition-colors duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-navy text-white hover:bg-navy-700; }
+@utility btn-accent { @apply btn bg-orange text-navy hover:brightness-95; }
+@utility btn-secondary { @apply btn border border-line bg-white text-navy hover:bg-card; }
+@utility btn-success { @apply btn bg-green-700 text-white hover:brightness-110; }
+@utility btn-danger { @apply btn border border-danger bg-white text-danger hover:bg-danger-50; }
+@utility card { @apply rounded-2xl border border-line bg-white p-4 shadow-[0_1px_2px_rgb(15_41_73/0.06)]; }
+@utility input { @apply min-h-12 w-full rounded-xl border border-line bg-white px-4 text-ink placeholder:text-muted focus:border-blue focus:outline-none focus:ring-2 focus:ring-blue/30; }
+@utility label { @apply mb-1.5 block text-sm font-bold text-ink; }
+@utility chip { @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-white px-4 text-sm font-bold text-ink transition-colors cursor-pointer; &[aria-pressed='true'], &[aria-checked='true'] { @apply border-blue bg-blue-50 text-navy; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,50 @@
+{
+  "name": "namma-neravu",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "emulators": "firebase emulators:start --only auth,firestore,functions,storage --project demo-namma-neravu",
+    "seed": "node scripts/seed.mjs",
+    "lint": "eslint src functions/src scripts tests",
+    "test": "vitest run --project unit",
+    "test:integration": "firebase emulators:exec --only auth,firestore --project demo-namma-neravu \"vitest run --project integration\"",
+    "test:functions": "npm run test:integration",
+    "test:rules": "npm run test:integration",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "check:data": "node scripts/check-data.mjs",
+    "check": "npm run lint && npm run test && npm run test:integration && npm run build && npm run check:i18n && npm run check:data"
+  },
+  "dependencies": {
+    "firebase": "^13.5.0",
+    "geofire-common": "^6.0.0",
+    "i18next": "^27.2.12",
+    "lucide-react": "^1.90.0",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-i18next": "^18.0.3",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "firebase-admin": "^14.6.0",
+    "firebase-tools": "^13.35.1",
+    "globals": "^17.15.0",
+    "jsdom": "^31.2.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

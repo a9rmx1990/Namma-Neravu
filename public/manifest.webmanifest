@@ -1,0 +1,1 @@
+{ "name": "Namma Neravu", "short_name": "Namma Neravu", "start_url": "/", "display": "standalone", "background_color": "#FCFDFE", "theme_color": "#0F2949", "icons": [{ "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml" }] }
