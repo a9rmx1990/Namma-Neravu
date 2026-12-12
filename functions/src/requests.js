@@ -1,11 +1,12 @@
 import { randomBytes } from 'node:crypto';
-import { db, requireUser, getOrThrow, audit } from './db.js';
+import { db, requireUser, requireActiveNgo, getOrThrow, audit } from './db.js';
 import { ensure } from './lib/errors.js';
 import { validateRequest } from './lib/validation.js';
 
 /** NGO staff log a community request; returns an unguessable tracking link (S13). */
 export async function createRequest(data, ctx) {
   const user = await requireUser(ctx, ['ngo_staff']);
+  await requireActiveNgo(user);
   const { category, area, description } = data;
   const code = validateRequest({ category, area, description });
   ensure(!code, code, { fields: ['description'] });
@@ -25,9 +26,11 @@ export async function createRequest(data, ctx) {
 export async function linkRequestToPost({ requestId, postId }, ctx) {
   return db.runTransaction(async (tx) => {
     const user = await requireUser(ctx, ['ngo_staff'], tx);
+    await requireActiveNgo(user, tx);
     const req = await getOrThrow(`requests/${requestId}`, 'REQUEST_NOT_FOUND', tx);
     const post = await getOrThrow(`posts/${postId}`, 'POST_NOT_FOUND', tx);
     ensure(req.ngoId === user.ngoId && post.ngoId === user.ngoId, 'FORBIDDEN_ROLE');
+    ensure(['published', 'full'].includes(post.status), 'POST_NOT_OPEN'); // a cancelled post would leave the request "posted" forever
     ensure(req.status === 'received', 'INVALID_TRANSITION');
     tx.update(db.doc(`requests/${requestId}`), { status: 'posted', postId, updatedAt: ctx.now });
     tx.update(db.doc(`posts/${postId}`), { requestId });

@@ -25,16 +25,15 @@ describe('notifications', () => {
     expect(isNewlyPublished(null, null)).toBe(false);
     expect(isNewlyPublished(null, { status: 'published', sample: true })).toBe(false);
   });
-  it('newPostTargets: same cell or same/neighbour area, opted-in volunteers only, not the poster', () => {
-    const post = { area: 'jayanagar', geohash: 'tdr1vabcd', createdBy: 'staff' };
+  it('newPostTargets: same area only (not neighbours), opted-in volunteers only, not the poster', () => {
+    const post = { area: 'jayanagar', createdBy: 'staff' };
     const users = [
       { id: 'a', role: 'volunteer', homeArea: 'jayanagar', notifyOptIn: true },
-      { id: 'b', role: 'volunteer', homeArea: 'btm_layout', notifyOptIn: true },
-      { id: 'c', role: 'volunteer', homeArea: 'whitefield', homeGeohash: 'tdr1v' },
-      { id: 'd', role: 'volunteer', homeArea: 'whitefield', homeGeohash: 'tdr1y' },
+      { id: 'b', role: 'volunteer', homeArea: 'basavanagudi', notifyOptIn: true },
+      { id: 'c', role: 'volunteer', homeArea: 'whitefield' },
       { id: 'e', role: 'volunteer', homeArea: 'jayanagar', notifyOptIn: false },
       { id: 'staff', role: 'ngo_staff', homeArea: 'jayanagar' },
     ];
-    expect(newPostTargets(post, users).map((u) => u.id)).toEqual(['a', 'b', 'c']);
+    expect(newPostTargets(post, users).map((u) => u.id)).toEqual(['a']);
   });
 });

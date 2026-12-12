@@ -1,149 +1,767 @@
 {
-  "app": { "name": "Namma Neravu", "tagline": "Verified NGOs. Verified volunteers. Real help, nearby." },
+  "app": {
+    "name": "Namma Neravu",
+    "tagline": "Verified NGOs. Verified volunteers. Real help, nearby."
+  },
   "common": {
-    "loading": "Loading…", "wait": "Please wait…", "save": "Save", "back": "Back", "skip": "Skip to content", "optional": "optional",
-    "choose": "Choose…", "area": "Area", "language": "Language", "sample": "Sample", "verifiedNgo": "Verified NGO", "km": "{{km}} km"
+    "loading": "Loading…",
+    "wait": "Please wait…",
+    "save": "Save",
+    "back": "Back",
+    "skip": "Skip to content",
+    "optional": "optional",
+    "choose": "Choose…",
+    "area": "Area",
+    "language": "Language",
+    "sample": "Sample",
+    "verifiedNgo": "Verified NGO",
+    "cancel": "Cancel",
+    "close": "Close"
   },
   "nav": {
-    "label": "Main", "explore": "Explore", "freeNow": "Free now", "activities": "My activities", "passport": "Passport", "profile": "Profile",
-    "dashboard": "Dashboard", "requests": "Requests", "newPost": "New post", "impact": "Impact"
+    "label": "Main",
+    "explore": "Explore",
+    "freeNow": "Free now",
+    "activities": "My activities",
+    "passport": "Passport",
+    "profile": "Profile",
+    "dashboard": "Dashboard",
+    "requests": "Requests",
+    "newPost": "New post",
+    "impact": "Impact"
   },
   "landing": {
     "intro": "Verified NGOs turn community needs into group activities. Neighbours claim a spot in one tap, check in by QR and earn confirmed hours.",
-    "volunteer": "I want to help", "ngo": "We're an NGO", "howTitle": "How it works", "stepN": "Step {{n}}",
-    "step1": { "title": "A need is raised", "body": "A resident tells a trusted NGO. They get a link to follow progress." },
-    "step2": { "title": "The NGO posts an activity", "body": "Clean-up drives, group sessions, blood camps and awareness campaigns." },
-    "step3": { "title": "Neighbours help", "body": "Claim in one tap, check in by QR, and the NGO confirms your hours." },
+    "volunteer": "I want to help",
+    "ngo": "We're an NGO",
+    "howTitle": "How it works",
+    "stepN": "Step {{n}}",
+    "step1": {
+      "title": "A need is raised",
+      "body": "A resident tells a trusted NGO. They get a link to follow progress."
+    },
+    "step2": {
+      "title": "The NGO posts an activity",
+      "body": "Clean-up drives, group sessions, blood camps and awareness campaigns."
+    },
+    "step3": {
+      "title": "Neighbours help",
+      "body": "Claim in one tap, check in by QR, and the NGO confirms your hours."
+    },
     "trustTitle": "Safe by design",
-    "trust1": { "title": "Verified both sides", "body": "NGOs by PAN, Darpan ID and review. Volunteers by phone OTP." },
-    "trust2": { "title": "Group activities only", "body": "At NGO centres or public places, with staff for children and seniors." },
-    "trust3": { "title": "Proven hours", "body": "QR check-in plus NGO confirmation. No photos of the people helped." },
+    "trust1": {
+      "title": "Verified both sides",
+      "body": "NGOs by PAN, Darpan ID and review. Volunteers by phone OTP."
+    },
+    "trust2": {
+      "title": "Group activities only",
+      "body": "At NGO centres or public places, with staff for children and seniors."
+    },
+    "trust3": {
+      "title": "Proven hours",
+      "body": "QR check-in plus NGO confirmation. No photos of the people helped."
+    },
     "sampleNote": "This demo uses fictional sample organisations and people."
   },
   "login": {
-    "title": "Log in", "intro": "Enter your mobile number. We'll send a one-time code once; you stay signed in on this device.",
-    "phone": "Mobile number", "phoneHint": "10 digits, starting with 6–9", "send": "Send code", "sent": "Code sent to {{phone}}",
-    "code": "6-digit code", "verify": "Verify and continue", "change": "Use a different number",
-    "badPhone": "Enter a valid 10-digit mobile number.", "sendFailed": "We couldn't send the code. Please try again.", "badCode": "That code didn't work. Check it and try again.",
-    "privacy": "Your number stays with our login provider. It is never shown to NGOs or other volunteers.",
+    "title": "Log in",
+    "intro": "Enter your mobile number for a one-time code. You stay signed in on this device.",
+    "phone": "Mobile number",
+    "phoneHint": "10 digits, starting with 6–9",
+    "send": "Send code",
+    "sent": "Code sent to {{phone}}",
+    "code": "6-digit code",
+    "verify": "Verify and continue",
+    "change": "Use a different number",
+    "badPhone": "Enter a valid 10-digit mobile number.",
+    "sendFailed": "We couldn't send the code. Please try again.",
+    "badCode": "That code didn't work. Check it and try again.",
+    "privacy": "Your number or email stays with our login provider. It is never shown to NGOs or other volunteers.",
+    "setup": {
+      "title": "Where are you?",
+      "intro": "We'll show activities near your area first. We store your area only, never your exact address.",
+      "continue": "Show activities near me"
+    },
     "test": {
-      "title": "Test accounts (emulator)", "hint": "Pick one, send the code, then enter 123456.",
-      "volNew": "Volunteer (new)", "volRegular": "Volunteer (with history)", "ngo": "NGO staff (verified)", "ngoPending": "NGO staff (pending)", "admin": "Admin"
+      "title": "Test accounts (emulator)",
+      "hint": "Pick one, send the code, then enter 123456.",
+      "volNew": "Volunteer (new)",
+      "volRegular": "Volunteer (with history)",
+      "ngo": "NGO staff (verified)",
+      "ngoPending": "NGO applicant (pending)",
+      "admin": "Admin"
+    },
+    "resend": "Resend code",
+    "resendIn": "You can ask for a new code in {{s}} s.",
+    "resent": "New code sent to {{phone}}",
+    "verified": "Verified. Signing you in…",
+    "recaptcha": {
+      "hint": "Tick “I'm not a robot” so we can send the code.",
+      "expired": "The security check expired. Tick the box again.",
+      "error": "The security check couldn't load. Check your internet connection.",
+      "retry": "Load the security check again",
+      "needed": "Tick “I'm not a robot” first."
+    },
+    "err": {
+      "tooMany": "Too many attempts from this device. Wait a while and try again.",
+      "quota": "We've hit today's SMS limit. Please try again later.",
+      "captcha": "The security check failed. Tick the box again and resend.",
+      "notEnabled": "SMS sign-in isn't set up for this app yet. Please tell the platform team.",
+      "billing": "SMS sign-in isn't switched on for this app yet (billing). Please tell the platform team.",
+      "userDisabled": "This account has been disabled. Please contact the platform team.",
+      "network": "No internet connection. Check it and try again.",
+      "expired": "This code has expired. Ask for a new one.",
+      "unknown": "We couldn't check the code. Please try again.",
+      "rejected": "We couldn't verify your sign-in. Please log in again with your +91 mobile number.",
+      "backend": "Signed in, but the app server didn't respond. Check your connection and reload."
     }
   },
   "feed": {
-    "title": "Explore", "freeNowHint": "Get the 3 best activities for your free time", "filterType": "Filter by type", "allTypes": "All",
-    "widened": "Showing activities within {{km}} km", "empty": "No activities nearby yet", "emptyHint": "Try another area or check back soon."
+    "title": "Explore",
+    "freeNowHint": "Get the 3 best activities for your free time",
+    "filterType": "Filter by type",
+    "allTypes": "All",
+    "empty": "No activities in this area yet",
+    "emptyHint": "Try another area or check back soon.",
+    "filters": "Filters",
+    "filterDate": "Date",
+    "filterTime": "Time of day",
+    "anyTime": "Any time",
+    "time": {
+      "morning": "Morning (before 12 pm)",
+      "afternoon": "Afternoon (12–5 pm)",
+      "evening": "Evening (after 5 pm)"
+    },
+    "filterLength": "How long",
+    "anyLength": "Any length",
+    "length": {
+      "short": "Up to 2 hours",
+      "medium": "2 to 4 hours",
+      "long": "More than 4 hours"
+    },
+    "clearFilters": "Clear filters",
+    "view": {
+      "label": "Show activities as",
+      "list": "List",
+      "map": "Map"
+    },
+    "map": {
+      "hint": "Pick an area to zoom in. Tap a pin to open the activity and claim a spot. Pins for activities at the same spot are spread out so each can be tapped; the exact venue is on the activity page.",
+      "noKey": "The map isn't set up here. The list has the same activities.",
+      "failed": "The map couldn't load. The list has the same activities.",
+      "allAreas": "All of Bengaluru",
+      "areas": "Areas",
+      "count_one": "{{count}} activity",
+      "count_other": "{{count}} activities"
+    }
   },
   "freeNow": {
-    "title": "I'm free now", "cta": "I'm free now", "where": "Where are you?", "when": "When are you free?", "skills": "Skills you'd like to use",
-    "find": "Find activities", "results": "Best matches for you", "none": "Nothing fits this time", "noneHint": "Try a different time or area.",
-    "why": "Why this was suggested", "rank": "Match number {{rank}}",
-    "window": { "now": "Next 4 hours", "evening": "This evening", "satMorning": "Saturday morning", "sunMorning": "Sunday morning" }
+    "title": "I'm free now",
+    "cta": "I'm free now",
+    "where": "Where are you?",
+    "when": "When are you free?",
+    "skills": "Skills you'd like to use",
+    "find": "Find activities",
+    "results": "Best matches for you",
+    "none": "Nothing fits this time",
+    "noneHint": "Try a different time or area.",
+    "why": "Why this was suggested",
+    "rank": "Match number {{rank}}",
+    "window": {
+      "now": "Next 4 hours",
+      "evening": "This evening",
+      "satMorning": "Saturday morning",
+      "sunMorning": "Sunday morning"
+    },
+    "mapHint": "Your matches around {{area}}: the numbers on the pins match the list below. Tap a pin to open the activity and claim a spot."
   },
   "match": {
     "reason": {
-      "sameArea": "Same area", "nearby": "Nearby: {{area}}", "fitsTime": "Fits your time", "skills": "Matches: {{skills}}",
-      "language": "{{language}} spoken", "fewSlots": "Only {{count}} spots left", "startsSoon": "Starts at {{time}}"
+      "sameArea": "Same area",
+      "fitsTime": "Fits your time",
+      "skills": "Matches: {{skills}}",
+      "language": "{{language}} spoken",
+      "fewSlots": "Only {{count}} spots left",
+      "startsSoon": "Starts at {{time}}"
     }
   },
   "post": {
-    "claim": "Claim a spot", "claimed": "You're in", "full": "Full", "slotsLeft_one": "{{count}} spot left", "slotsLeft_other": "{{count}} spots left",
-    "staffPresent": "NGO staff present throughout", "partner": "With {{name}}", "partnerNote": "The blood centre screens every donor.",
-    "bring": "Please bring", "cantMakeIt": "Can't make it", "lateCancelWarning": "It's less than 3 hours to the start. Cancelling now counts as a late cancel."
+    "claim": "Claim a spot",
+    "claimed": "You're in",
+    "full": "Full",
+    "slotsLeft_one": "{{count}} spot left",
+    "slotsLeft_other": "{{count}} spots left",
+    "staffPresent": "NGO staff present throughout",
+    "partner": "With {{name}}",
+    "partnerNote": "The blood centre screens every donor.",
+    "bring": "Please bring",
+    "cantMakeIt": "Can't make it",
+    "lateCancelWarning": "It's less than 3 hours to the start. Cancelling now counts as a late cancel.",
+    "joinWaitlist": "Join the waitlist",
+    "waitlisted": "You're on the waitlist: position {{position}} (application #{{seq}}). We'll tell you if a place opens.",
+    "leaveWaitlist": "Leave the waitlist",
+    "availability": "When can you help?",
+    "availFrom": "From",
+    "availTo": "Until",
+    "allocated": "You're allocated {{from}} – {{to}}."
   },
-  "postType": { "group_session": "Group session", "cleanup_drive": "Clean-up drive", "blood_camp": "Blood donation camp", "awareness_campaign": "Awareness campaign" },
-  "postStatus": { "draft": "Draft", "published": "Published", "full": "Full", "closed": "Closed", "cancelled": "Cancelled" },
-  "claimStatus": { "booked": "Booked, not checked in", "checked_in": "Checked in", "checked_out": "Checked out", "confirmed": "Confirmed", "no_show": "Absent", "cancelled": "Cancelled" },
-  "venue": { "ngo_premises": "At the NGO's centre", "public_place": "Public place", "partner_facility": "Partner facility" },
-  "audience": { "children": "With children", "seniors": "With senior citizens", "adults": "With adults", "public": "Open to all" },
-  "safety": { "gloves": "Gloves", "water": "Water bottle", "closed_shoes": "Closed shoes", "guardian_for_minors": "Guardian consent for under-18s" },
+  "postType": {
+    "group_session": "Group session",
+    "cleanup_drive": "Clean-up drive",
+    "blood_camp": "Blood donation camp",
+    "awareness_campaign": "Awareness campaign"
+  },
+  "postStatus": {
+    "draft": "Draft",
+    "published": "Published",
+    "full": "Full",
+    "closed": "Closed",
+    "cancelled": "Cancelled"
+  },
+  "claimStatus": {
+    "booked": "Booked, not checked in",
+    "checked_in": "Checked in",
+    "checked_out": "Checked out",
+    "confirmed": "Confirmed",
+    "no_show": "Absent",
+    "cancelled": "Cancelled",
+    "waitlisted": "Waitlisted"
+  },
+  "venue": {
+    "ngo_premises": "At the NGO's centre",
+    "public_place": "Public place",
+    "partner_facility": "Partner facility"
+  },
+  "audience": {
+    "children": "With children",
+    "seniors": "With senior citizens",
+    "adults": "With adults",
+    "public": "Open to all"
+  },
+  "safety": {
+    "gloves": "Gloves",
+    "water": "Water bottle",
+    "closed_shoes": "Closed shoes",
+    "guardian_for_minors": "Guardian consent for under-18s"
+  },
   "skill": {
-    "teaching": "Teaching", "music": "Music", "art_craft": "Art and craft", "sports": "Sports", "computers": "Computers", "smartphones": "Smartphones",
-    "english": "English", "kannada": "Kannada", "first_aid": "First aid", "logistics": "Logistics", "cleanup": "Clean-up", "public_speaking": "Public speaking"
+    "teaching": "Teaching",
+    "music": "Music",
+    "art_craft": "Art and craft",
+    "sports": "Sports",
+    "computers": "Computers",
+    "smartphones": "Smartphones",
+    "english": "English",
+    "kannada": "Kannada",
+    "first_aid": "First aid",
+    "logistics": "Logistics",
+    "cleanup": "Clean-up",
+    "public_speaking": "Public speaking"
   },
-  "language": { "en": "English", "kn": "Kannada", "hi": "Hindi", "ta": "Tamil", "te": "Telugu", "ml": "Malayalam" },
-  "category": { "cleanup": "Clean-up", "education": "Education", "eldercare": "Elder care", "health": "Health", "awareness": "Awareness", "other": "Other" },
+  "language": {
+    "en": "English",
+    "kn": "Kannada",
+    "hi": "Hindi",
+    "ta": "Tamil",
+    "te": "Telugu",
+    "ml": "Malayalam"
+  },
+  "category": {
+    "cleanup": "Clean-up",
+    "education": "Education",
+    "eldercare": "Elder care",
+    "health": "Health",
+    "awareness": "Awareness",
+    "other": "Other"
+  },
   "activities": {
-    "title": "My activities", "empty": "You haven't claimed any activities yet", "upcoming": "Upcoming", "checkedIn": "Checked in",
-    "awaiting": "Awaiting confirmation", "completed": "Completed", "hours": "{{hours}} hours confirmed"
+    "title": "My activities",
+    "empty": "You haven't claimed any activities yet",
+    "upcoming": "Upcoming",
+    "checkedIn": "Checked in",
+    "awaiting": "Awaiting confirmation",
+    "completed": "Completed",
+    "hours": "{{hours}} hours confirmed",
+    "waitlisted": "Waitlisted"
   },
   "passport": {
-    "title": "Passport", "confirmedHours": "confirmed hours", "activities": "Activities", "areas": "Areas helped", "badges": "Badges",
-    "noBadges": "Your first confirmed activity earns a badge", "pending": "Awaiting confirmation", "awaiting": "The NGO will confirm your hours",
-    "badge": { "area": "{{area}} neighbour", "type": "{{type}}", "hours_one": "{{count}} hour", "hours_other": "{{count}} hours" }
+    "title": "Passport",
+    "confirmedHours": "confirmed hours",
+    "activities": "Activities",
+    "areas": "Areas helped",
+    "badges": "Badges",
+    "noBadges": "Your first confirmed activity earns a badge",
+    "pending": "Awaiting confirmation",
+    "awaiting": "The NGO will confirm your hours",
+    "badge": {
+      "area": "{{area}} neighbour",
+      "type": "{{type}}",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours"
+    }
   },
   "profile": {
-    "title": "Profile", "name": "First name", "nameHint": "Only your first name is shown to NGOs.", "nameError": "Enter a first name (up to 40 letters).",
-    "area": "Home area", "areaHint": "We store your area only, never your exact location.", "skills": "Skills", "languages": "Languages you speak",
-    "notify": "Tell me about new activities nearby", "saved": "Profile saved", "signOut": "Sign out", "registerNgo": "Register your NGO"
+    "title": "Profile",
+    "name": "First name",
+    "nameHint": "Only your first name is shown to NGOs.",
+    "nameError": "Enter a first name (up to 40 letters).",
+    "area": "Home area",
+    "areaHint": "We store your area only, never your exact location.",
+    "skills": "Skills",
+    "languages": "Languages you speak",
+    "notify": "Tell me about new activities nearby",
+    "saved": "Profile saved",
+    "signOut": "Sign out",
+    "registerNgo": "Register your NGO",
+    "availability": {
+      "title": "Availability",
+      "optIn": "Count me as available in my area",
+      "hint": "NGOs see only how many volunteers are available in each area, never your name. Areas with fewer than 3 volunteers show no number.",
+      "when": "When are you usually free?",
+      "needsWindow": "Pick at least one time when you're usually free.",
+      "until": "Counted until {{date}}. Saving your profile confirms it again.",
+      "expired": "Your availability has expired. Save your profile to confirm it again."
+    }
   },
   "checkin": {
-    "title": "Check in", "success": "You're checked in at {{title}}. Thank you!", "next": "Check out when you leave. The NGO will confirm your hours.",
-    "checkOut": "Check out", "scanHint": "Scan the QR code shown by the NGO with your phone camera. If that doesn't work, use the code below.",
-    "manualTitle": "Enter the code", "activity": "Activity", "code": "6-character code", "submit": "Check in",
+    "title": "Check in",
+    "success": "You're checked in at {{title}}. Thank you!",
+    "next": "Check out when you leave. The NGO will confirm your hours.",
+    "checkOut": "Check out",
+    "scanHint": "Scan the QR code shown by the NGO with your phone camera. If that doesn't work, use the code below.",
+    "manualTitle": "Enter the code",
+    "demoMode": "Demo mode: check-in is open any time before the activity ends.",
+    "activity": "Activity",
+    "code": "6-character code",
+    "submit": "Check in",
     "noneOpen": "You have no booked activity open for check-in right now. Check-in opens 30 minutes before the start."
   },
   "track": {
-    "title": "Request status", "category": "Category", "area": "Area", "updated": "Last updated {{when}}", "current": "Current step", "completed": "Completed", "upcoming": "Coming up",
+    "title": "Request status",
+    "category": "Category",
+    "area": "Area",
+    "updated": "Last updated {{when}}",
+    "current": "Current step",
+    "completed": "Completed",
+    "upcoming": "Coming up",
     "privacy": "This page shows only the status. Your name, phone and address are never shown.",
-    "status": { "received": "Received", "posted": "Activity posted", "volunteers_found": "Volunteers found", "done": "Done", "closed": "Closed by the NGO" }
+    "status": {
+      "received": "Received",
+      "posted": "Activity posted",
+      "volunteers_found": "Volunteers found",
+      "done": "Done",
+      "closed": "Closed by the NGO"
+    }
   },
   "ngo": {
-    "dashboard": "Dashboard", "activities": "Your activities", "noActivities": "No upcoming activities. Create one from a request.",
-    "showQr": "Show QR", "attendance": "Attendance",
+    "dashboard": "Dashboard",
+    "activities": "Your activities",
+    "noActivities": "No upcoming activities. Create one from a request.",
+    "showQr": "Show QR",
+    "attendance": "Attendance",
+    "liveCounts": "{{booked}} booked · {{checkedIn}} checked in",
     "pendingNotice": "Your NGO is awaiting verification. You can save drafts; publishing opens after approval.",
-    "rejectedNotice": "Your NGO was not verified. Contact the platform team to resubmit."
+    "rejectedNotice": "Your NGO was not verified.",
+    "allocation": "Requested {{requested}} · {{applied}} applied · {{allocated}} allocated · {{waitlisted}} waitlisted",
+    "perSlot": "Needs {{count}} at any time",
+    "gap": "{{from}}–{{to}}: {{short}} more needed",
+    "changeCapacity": "Change number of volunteers",
+    "edit": "Edit",
+    "cancelPost": "Cancel activity",
+    "changeSchedule": "Change schedule",
+    "awaitingTitle": "Waiting for your confirmation",
+    "awaitingHint": "These volunteers have checked out. Confirm who helped so their hours count.",
+    "awaitingCount_one": "{{count}} volunteer checked out",
+    "awaitingCount_other": "{{count}} volunteers checked out",
+    "awaitingBadge": "{{count}} to confirm",
+    "confirmHours": "Confirm hours",
+    "suspendedNotice": "Your NGO is suspended. Upcoming activities were cancelled and you can't publish until the platform team reinstates it.",
+    "reviewNote": "Reason: {{note}}",
+    "resubmit": "Fix details and resubmit"
   },
   "requests": {
-    "title": "Requests", "empty": "No requests yet", "createPost": "Create post from request", "copyLink": "Copy tracking link", "copied": "Link copied",
-    "new": "Log a new request", "category": "Category", "description": "What is needed?", "submit": "Log request",
-    "descriptionHint": "Describe the need. Don't include names, phone numbers or home addresses.", "created": "Request logged. Share this link with the resident:"
+    "title": "Requests",
+    "empty": "No requests yet",
+    "createPost": "Create post from request",
+    "copyLink": "Copy tracking link",
+    "copied": "Link copied",
+    "new": "Log a new request",
+    "category": "Category",
+    "description": "What is needed?",
+    "submit": "Log request",
+    "descriptionHint": "Describe the need. Don't include names, phone numbers or home addresses.",
+    "created": "Request logged. Share this link with the resident:"
   },
   "newPost": {
-    "title": "New activity", "type": "Type", "titleEn": "Title (English)", "titleKn": "Title (Kannada)", "description": "Description",
-    "descriptionHint": "What will volunteers do? No phone numbers or emails.", "audience": "Who is it with?", "staffPresent": "NGO staff present throughout",
-    "required": "Required", "venueType": "Where", "groupOnly": "Group activities only: no one-on-one help or home visits.", "venueName": "Venue name",
-    "address": "Venue address", "addressHint": "A public or NGO address, never a private home.", "date": "Date", "start": "Starts", "end": "Ends",
-    "slots": "Volunteer spots", "slotsHint": "At least 2.", "partner": "Partner blood centre", "partnerHint": "Blood donation camps need a licensed blood centre.",
-    "safety": "Safety checklist", "skills": "Helpful skills", "languages": "Languages spoken", "publish": "Publish", "saveDraft": "Save as draft",
-    "unverified": "Your NGO isn't verified yet, so this will be saved as a draft.", "fromRequest": "From request: {{description}}",
-    "err": { "title": "Add a title.", "venueName": "Add the venue name.", "address": "Add the venue address.", "time": "The end must be after the start.", "slots": "Enter 2 to 200 spots.", "area": "Choose an area.", "type": "Choose a type.", "audience": "Choose who it's with." }
+    "title": "New activity",
+    "type": "Type",
+    "titleEn": "Title (English)",
+    "titleKn": "Title (Kannada)",
+    "description": "Description",
+    "descriptionHint": "What will volunteers do? No phone numbers or emails.",
+    "audience": "Who is it with?",
+    "staffPresent": "NGO staff present throughout",
+    "required": "Required",
+    "venueType": "Where",
+    "groupOnly": "Group activities only: no one-on-one help or home visits.",
+    "venueName": "Venue name",
+    "address": "Venue address",
+    "addressHint": "A public or NGO address, never a private home.",
+    "date": "Date",
+    "start": "Starts",
+    "end": "Ends",
+    "slots": "Volunteer spots",
+    "slotsHint": "At least 2.",
+    "partner": "Partner blood centre",
+    "partnerHint": "Blood donation camps need a licensed blood centre.",
+    "safety": "Safety checklist",
+    "skills": "Helpful skills",
+    "languages": "Languages spoken",
+    "publish": "Publish",
+    "saveDraft": "Save as draft",
+    "unverified": "Your NGO isn't verified yet, so this will be saved as a draft.",
+    "fromRequest": "From request: {{description}}",
+    "err": {
+      "title": "Add a title.",
+      "venueName": "Add the venue name.",
+      "address": "Add the venue address.",
+      "time": "The end must be after the start.",
+      "slots": "Enter 2 to 200 spots.",
+      "area": "Choose an area.",
+      "type": "Choose a type.",
+      "audience": "Choose who it's with.",
+      "titleKn": "Add the title in Kannada.",
+      "description": "Add a description.",
+      "descriptionKn": "Add the description in Kannada.",
+      "safetyChecklist": "Choose at least one safety item.",
+      "skills": "Choose at least one skill.",
+      "languages": "Choose at least one language."
+    },
+    "shifts": "Volunteers can come for part of the time (hourly slots)",
+    "perSlot": "Volunteers needed at any time",
+    "perSlotHint": "Can't be more than the number of volunteers.",
+    "editTitle": "Edit activity",
+    "saveChanges": "Save changes",
+    "ai": {
+      "label": "Describe the activity in a sentence",
+      "hint": "For example: \"Lake clean-up in Jayanagar this Saturday 7 to 10 am, need 25 volunteers.\" We'll fill the form below for you to check.",
+      "fill": "Fill the form",
+      "filled": "Every field is filled. Check them before you publish.",
+      "guessed": "Not in your sentence, so we picked these. Please check: {{fields}}.",
+      "stillEmpty": "Still to fill in yourself: {{fields}}."
+    },
+    "poster": {
+      "label": "Poster (optional)",
+      "hint": "We make a picture from this activity's type, title and description and check that it matches before you see it. Your title, time and place are added on top.",
+      "create": "Create poster",
+      "again": "Make a new poster",
+      "making": "Making your poster…",
+      "remove": "Remove poster",
+      "failed": "We couldn't make a picture that matches this activity. Try again, or publish without a poster."
+    },
+    "descriptionKn": "Description (Kannada)"
   },
   "qr": {
-    "title": "Check-in QR", "alt": "QR code for volunteer check-in", "manual": "Or enter this code",
-    "checkedIn_one": "{{count}} of {{total}} checked in", "checkedIn_other": "{{count}} of {{total}} checked in",
+    "title": "Check-in QR",
+    "alt": "QR code for volunteer check-in",
+    "manual": "Or enter this code",
     "window": "Check-in is open from 30 minutes before the start until the end time."
   },
   "attendance": {
-    "title": "Attendance", "empty": "No volunteers waiting for confirmation.", "helped": "Helped", "absent": "Absent", "outcomeFor": "Outcome for {{name}}",
-    "hint": "Hours count only for volunteers marked Helped (up to 8 per activity).", "confirm": "Confirm attendance", "done": "Confirmed {{confirmed}} helped, {{absent}} absent. Thank you!"
+    "title": "Attendance",
+    "empty": "No volunteers waiting for confirmation.",
+    "helped": "Helped",
+    "absent": "Absent",
+    "outcomeFor": "Outcome for {{name}}",
+    "hint": "Hours count only for volunteers marked Helped (up to 8 per activity).",
+    "confirm": "Confirm attendance",
+    "done": "Confirmed {{confirmed}} helped, {{absent}} absent. Thank you!",
+    "finish": "Finish activity",
+    "finishHint": "Everyone has been confirmed. Finish the activity to close it."
   },
   "impact": {
-    "title": "Impact", "volunteers": "Volunteers", "activities": "Activities", "hours": "Confirmed hours", "areas": "Areas",
-    "needMapSoon": "Coming soon: a neighbourhood need map of open requests."
+    "title": "Impact",
+    "volunteers": "Volunteers",
+    "activities": "Activities",
+    "hours": "Confirmed hours",
+    "areas": "Areas"
   },
   "onboarding": {
-    "title": "Register your NGO", "intro": "We verify every NGO before it can publish activities.", "name": "NGO name", "about": "About (one line)",
-    "pan": "PAN", "panHint": "Format: ABCDE1234F", "darpan": "NITI Aayog Darpan ID", "address": "Office address", "submit": "Submit for review",
-    "pending": "Your NGO has been submitted and is awaiting review.", "docsSoon": "Coming soon: document upload. An admin will contact you for documents.",
-    "err": { "name": "Enter the NGO name.", "pan": "Enter a valid PAN, like ABCDE1234F.", "darpanId": "Enter the Darpan ID.", "address": "Enter the address.", "area": "Choose an area." }
+    "title": "Register your NGO",
+    "intro": "We verify every NGO before it can publish activities.",
+    "name": "NGO name",
+    "about": "About (one line)",
+    "pan": "PAN",
+    "panHint": "Format: ABCDE1234F",
+    "darpan": "NITI Aayog Darpan ID",
+    "darpanHint": "Format: KA/2017/0123456 (state code / year / 7 digits)",
+    "address": "Office address",
+    "submit": "Submit for review",
+    "pending": "Your NGO has been submitted and is awaiting review. You can keep volunteering; NGO tools open once an admin approves it.",
+    "docsSoon": "Coming soon: document upload. An admin will contact you for documents.",
+    "err": {
+      "name": "Enter the NGO name.",
+      "pan": "Enter a valid PAN, like ABCDE1234F.",
+      "darpanId": "Enter a valid Darpan ID, like KA/2017/0123456.",
+      "address": "Enter the address.",
+      "area": "Choose an area."
+    },
+    "resubmit": "Resubmit for review"
   },
-  "admin": { "title": "NGO review", "empty": "No NGOs waiting for review.", "note": "Note (shown to the NGO)", "approve": "Approve", "reject": "Reject", "panOk": "format OK", "panBad": "format wrong" },
+  "admin": {
+    "title": "Admin: NGOs",
+    "ngos": "NGOs",
+    "statusFilter": "Show NGOs by status",
+    "status": {
+      "pending": "Pending",
+      "verified": "Verified",
+      "rejected": "Rejected",
+      "suspended": "Suspended"
+    },
+    "searchLabel": "Search NGOs",
+    "searchPlaceholder": "Name, address or area",
+    "noMatch": "No NGOs match your search.",
+    "empty": {
+      "pending": "No NGOs waiting for review.",
+      "verified": "No verified NGOs yet.",
+      "rejected": "No rejected NGOs.",
+      "suspended": "No suspended NGOs."
+    },
+    "submitted": "Submitted {{day}}",
+    "submittedOn": "Submitted",
+    "reason": "Reason",
+    "platform": "Platform analytics",
+    "details": "NGO details",
+    "documents": "Documents",
+    "awaitingResubmit": "Waiting for the NGO to fix the details and resubmit.",
+    "history": "Decision history",
+    "noHistory": "No decisions yet.",
+    "ngoAnalytics": "This NGO's activity",
+    "note": "Note (shown to the NGO)",
+    "reasonRequired": "Reason (shown to the NGO)",
+    "reasonMissing": "Please write a reason. The NGO sees it.",
+    "noteHint": "Keep it short and specific. No phone numbers or emails.",
+    "suspendEffects": "Activities to cancel: {{posts}} · Volunteers to release: {{volunteers}}. They are told in the app.",
+    "panOk": "format OK",
+    "panBad": "format wrong",
+    "action": {
+      "verified": {
+        "button": "Approve",
+        "title": "Approve {{name}}?",
+        "body": "The NGO can publish activities straight away.",
+        "confirm": "Approve"
+      },
+      "rejected": {
+        "button": "Reject",
+        "title": "Reject {{name}}?",
+        "body": "The NGO can fix its details and resubmit.",
+        "confirm": "Reject"
+      },
+      "suspended": {
+        "button": "Suspend",
+        "title": "Suspend {{name}}?",
+        "body": "Its upcoming activities are cancelled and it can't publish until reinstated.",
+        "confirm": "Suspend"
+      },
+      "reinstate": {
+        "button": "Reinstate",
+        "title": "Reinstate {{name}}?",
+        "body": "The NGO becomes verified again and can publish. Cancelled activities stay cancelled.",
+        "confirm": "Reinstate"
+      }
+    },
+    "event": {
+      "submitted": "Submitted for review",
+      "resubmitted": "Resubmitted for review",
+      "decision": "{{from}} → {{to}}",
+      "postsCancelled_one": "{{count}} activity cancelled",
+      "postsCancelled_other": "{{count}} activities cancelled"
+    }
+  },
   "notify": {
-    "label": "Notifications", "dismiss": "Dismiss", "newPost": "New {{type}} in {{area}}: {{title}}",
-    "reminder": { "eveningBefore": "Tomorrow at {{time}}: {{title}}", "hourBefore": "Starting in about an hour: {{title}}" }
+    "label": "Notifications",
+    "dismiss": "Dismiss",
+    "newPost": "New {{type}} in {{area}}: {{title}}",
+    "reminder": {
+      "eveningBefore": "Tomorrow at {{time}}: {{title}}",
+      "hourBefore": "Starting in about an hour: {{title}}"
+    },
+    "promoted": "A place opened up: you're allocated for {{title}}",
+    "postRescheduled": "New time for {{title}}: {{day}}, {{time}}",
+    "scheduleDropped": "The schedule of {{title}} changed and your time no longer fits. Your place was released.",
+    "postCancelled": "Cancelled by the NGO: {{title}}",
+    "ngoVerified": "Your NGO is verified. You can publish activities now.",
+    "ngoRejected": "Your NGO was not approved: {{note}}. Fix the details and resubmit.",
+    "ngoSuspended": "Your NGO was suspended: {{note}}. Upcoming activities were cancelled."
   },
   "error": {
-    "UNAUTHENTICATED": "Please log in to continue.", "FORBIDDEN_ROLE": "You don't have access to this.", "NGO_NOT_VERIFIED": "Only verified NGOs can publish.",
+    "UNAUTHENTICATED": "Please log in to continue.",
+    "FORBIDDEN_ROLE": "You don't have access to this.",
+    "NGO_NOT_VERIFIED": "Only verified NGOs can publish.",
     "GROUP_ONLY": "Activities must be group activities (2+ spots) at an NGO centre, public place or partner facility.",
-    "STAFF_REQUIRED": "Activities with children or seniors need NGO staff present.", "BLOOD_PARTNER_REQUIRED": "Name the licensed partner blood centre.",
-    "INVALID_INPUT": "Some details are missing or invalid.", "CONTACT_DETAILS_NOT_ALLOWED": "Please remove phone numbers or emails.",
-    "POST_NOT_FOUND": "This activity wasn't found.", "CLAIM_NOT_FOUND": "This booking wasn't found.", "REQUEST_NOT_FOUND": "We couldn't find this request.",
-    "POST_FULL": "Sorry, all spots are taken.", "ALREADY_CLAIMED": "You've already claimed a spot.", "TIME_CLASH": "This overlaps another activity you've claimed.",
-    "CLAIM_LIMIT": "You've reached your claim limit for now. You can still browse activities.", "POST_NOT_OPEN": "This activity isn't open for claims.",
-    "TOKEN_INVALID": "That check-in code isn't valid.", "TOKEN_EXPIRED": "Check-in isn't open right now.", "NOT_BOOKED": "You haven't claimed a spot for this activity.",
-    "ALREADY_CHECKED_IN": "You're already checked in.", "INVALID_TRANSITION": "That action isn't possible right now.", "RATE_LIMITED": "Too many tries. Please wait a moment.",
-    "LOAD_FAILED": "We couldn't load this. Check your connection.", "NETWORK": "You seem to be offline. Try again.", "UNKNOWN": "Something went wrong. Please try again."
+    "STAFF_REQUIRED": "Activities with children or seniors need NGO staff present.",
+    "BLOOD_PARTNER_REQUIRED": "Name the licensed partner blood centre.",
+    "INVALID_INPUT": "Some details are missing or invalid.",
+    "CONTACT_DETAILS_NOT_ALLOWED": "Please remove phone numbers or emails.",
+    "POST_NOT_FOUND": "This activity wasn't found.",
+    "CLAIM_NOT_FOUND": "This booking wasn't found.",
+    "REQUEST_NOT_FOUND": "We couldn't find this request.",
+    "POST_FULL": "Sorry, all spots are taken.",
+    "ALREADY_CLAIMED": "You've already claimed a spot.",
+    "TIME_CLASH": "This overlaps another activity you've claimed.",
+    "CLAIM_LIMIT": "You've reached your claim limit for now. You can still browse activities.",
+    "POST_NOT_OPEN": "This activity isn't open for claims.",
+    "TOKEN_INVALID": "That check-in code isn't valid.",
+    "TOKEN_EXPIRED": "Check-in isn't open right now.",
+    "NOT_BOOKED": "You haven't claimed a spot for this activity.",
+    "ALREADY_CHECKED_IN": "You're already checked in.",
+    "INVALID_TRANSITION": "That action isn't possible right now.",
+    "ATTENDANCE_CHANGED": "Someone just checked in or cancelled. Check the updated list and confirm again.",
+    "RATE_LIMITED": "Too many tries. Please wait a moment.",
+    "LOAD_FAILED": "We couldn't load this. Check your connection.",
+    "NETWORK": "You seem to be offline. Try again.",
+    "UNKNOWN": "Something went wrong. Please try again.",
+    "NGO_CHANGED": "Another admin changed this NGO just now. Check its latest status and decide again.",
+    "NGO_NOT_FOUND": "NGO not found."
+  },
+  "search": {
+    "label": "Search activities",
+    "placeholder": "Search by name, place or NGO",
+    "ngoLabel": "Search your activities",
+    "ngoPlaceholder": "Search by name or place",
+    "noResults": "No activities match your search"
+  },
+  "capacity": {
+    "title": "Change number of volunteers",
+    "now": "Now {{requested}} requested · {{allocated}} allocated · {{waitlisted}} waitlisted",
+    "label": "Volunteers needed",
+    "decrease": "Fewer volunteers",
+    "increase": "More volunteers",
+    "promote_one": "{{count}} waitlisted volunteer will get a place, first come first served.",
+    "promote_other": "{{count}} waitlisted volunteers will get a place, first come first served.",
+    "noPromote": "No one is waiting who fits, so nobody new gets a place yet.",
+    "min": "Can't go below {{min}}: that many are already allocated or needed at once.",
+    "range": "Choose a number from {{min}} to {{max}}.",
+    "save": "Save change"
+  },
+  "cancelPost": {
+    "title": "Cancel this activity?",
+    "told": "{{booked}} booked and {{waitlisted}} waitlisted volunteers will be told it is cancelled.",
+    "nobody": "No volunteers have applied yet.",
+    "noPenalty": "They get no penalty for this cancellation.",
+    "request": "The linked community request will be marked closed.",
+    "final": "This can't be undone.",
+    "keep": "Keep activity",
+    "confirm": "Cancel activity"
+  },
+  "checkoutPrompt": {
+    "title": "Volunteer checked out",
+    "body": "{{name}} checked out of {{title}}.",
+    "times": "In {{in}} · Out {{out}} · about {{hours}} h",
+    "question": "Did they help?",
+    "present": "Present",
+    "absent": "Absent",
+    "later": "Not sure yet? Close this and confirm later from Attendance."
+  },
+  "result": {
+    "doneTitle": "Activity completed!",
+    "doneBody": "Thank you for helping at {{title}}. {{hours}} hours were added to your passport.",
+    "seePassport": "See my passport",
+    "notDoneTitle": "Activity Not Completed",
+    "notDoneBody": "The NGO marked you absent for {{title}}, so no hours were added. If this is a mistake, speak to the NGO at your next activity.",
+    "ok": "OK"
+  },
+  "charts": {
+    "showTable": "Show as table",
+    "showChart": "Show as chart",
+    "noData": "No data yet.",
+    "applications": "Applications",
+    "confirmed": "Confirmed",
+    "byType": "Activities by type",
+    "hoursByArea": "Confirmed hours by area",
+    "weekly": "Applications vs confirmed, last 12 weeks",
+    "weekOf": "Week of",
+    "type": "Type"
+  },
+  "community": {
+    "title": "Community map",
+    "open": "Open the community map",
+    "intro": "Where help is needed and where volunteers are free, area by area. Totals only: no people, no exact locations.",
+    "aggregateNote": "Markers show area totals at the area's centre, not exact locations.",
+    "updated": "Numbers updated {{when}}",
+    "stale": "These numbers are more than an hour old. They refresh every 30 minutes.",
+    "view": {
+      "label": "What to show",
+      "needs": "Needs",
+      "volunteers": "Volunteers",
+      "demand": "Needs vs volunteers"
+    },
+    "category": "Request type",
+    "allCategories": "All types",
+    "requests_one": "{{count}} open request",
+    "requests_other": "{{count}} open requests",
+    "volunteers_one": "{{count}} volunteer available",
+    "volunteers_other": "{{count}} volunteers available",
+    "few": "Too few volunteers to show",
+    "fewShort": "few",
+    "unknown": "No data yet",
+    "noNeeds": "No open requests in any area right now.",
+    "noVolunteers": "No volunteers have said they're available yet.",
+    "missingNeeds": "Request numbers aren't available yet.",
+    "missingVolunteers": "Volunteer numbers aren't available yet.",
+    "band": {
+      "shortage": "Potential volunteer shortage",
+      "balanced": "Roughly balanced",
+      "capacity": "Potential spare capacity",
+      "none": "Nothing to compare"
+    },
+    "indicative": "Indicative only: one request may need several volunteers, and volunteers differ in time and skills.",
+    "trend": {
+      "up": "▲ {{n}} since last week",
+      "down": "▼ {{n}} since last week",
+      "same": "Same as last week"
+    },
+    "noHistory": "No numbers from last week to compare with yet.",
+    "byCategory": "By request type",
+    "byWindow": "When volunteers are free",
+    "windowHidden": "Times hidden to protect small groups.",
+    "window": {
+      "evening": "Weekday evenings",
+      "satMorning": "Saturday mornings",
+      "sunMorning": "Sunday mornings"
+    },
+    "mapUnavailable": "The map couldn't load. The list has the same numbers.",
+    "noKey": "The map isn't set up here. The list has the same numbers.",
+    "areas": "Areas",
+    "close": "Close area details",
+    "legend": {
+      "title": "Legend",
+      "needHigh": "3 or more open requests",
+      "needLow": "1–2 open requests",
+      "volHigh": "5 or more volunteers",
+      "volLow": "Fewer than 5 volunteers (or too few to show)",
+      "none": "None"
+    },
+    "insights": {
+      "title": "AI insights",
+      "hint": "A short, AI-written summary of the numbers in this view. It never creates or publishes anything.",
+      "ask": "Explain this view",
+      "loading": "Reading the numbers…",
+      "label": "AI-generated · based on data from {{when}}",
+      "observations": "What the numbers show",
+      "recommendations": "Ideas to consider",
+      "limitations": "Keep in mind",
+      "unavailable": "Insights aren't available right now. The map and list still work.",
+      "limit": "Your NGO has used today's 10 insights. Try again tomorrow."
+    },
+    "heatNote": {
+      "requests": "Orange shading shows where open requests are concentrated: darker means more. Area totals, not exact locations.",
+      "volunteers": "Blue shading shows where available volunteers are concentrated: darker means more. Area totals only, never where anyone lives; areas with too few volunteers have no shading."
+    },
+    "showCity": "Show all of Bengaluru",
+    "showPrograms": "Show upcoming activities (locate icon)"
+  },
+  "poster": {
+    "alt": "Poster for {{title}}"
   }
 }

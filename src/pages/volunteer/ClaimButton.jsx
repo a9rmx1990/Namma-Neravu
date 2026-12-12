@@ -5,7 +5,7 @@ import { ErrorNotice } from '../../components/ui.jsx';
 import { useCall } from '../../hooks/useCall.js';
 
 /** One-tap claim (no extra OTP, D-002). Shows "You're in" when the volunteer already holds an active claim. */
-export default function ClaimButton({ post, claimed, block = false }) {
+export default function ClaimButton({ post, claimed, availability, block = false }) {
   const { t } = useTranslation();
   const [claim, { pending, error }] = useCall('claimSlot');
   if (claimed) {
@@ -15,11 +15,12 @@ export default function ClaimButton({ post, claimed, block = false }) {
       </Link>
     );
   }
-  const full = post.slotsTaken >= post.slots || post.status !== 'published';
+  const closed = !['published', 'full'].includes(post.status);
+  const full = post.status === 'full'; // every hour covered: applications go to the waitlist (D-019, D-021)
   return (
     <div className={`flex flex-col gap-2 ${block ? 'w-full' : 'items-end'}`}>
-      <button type="button" className={`btn-primary ${block ? 'w-full' : ''}`} disabled={pending || full} onClick={() => claim({ postId: post.id })}>
-        {pending ? t('common.wait') : full ? t('post.full') : t('post.claim')}
+      <button type="button" className={`btn-primary ${block ? 'w-full' : ''}`} disabled={pending || closed} onClick={() => claim({ postId: post.id, ...availability })}>
+        {pending ? t('common.wait') : closed ? t('post.full') : full ? t('post.joinWaitlist') : t('post.claim')}
       </button>
       <ErrorNotice error={error} />
     </div>

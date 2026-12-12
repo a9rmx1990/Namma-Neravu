@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { scoreActivities, findMatches, nearbyPosts } from './matching.js';
+import { scoreActivities, findMatches, nearbyPosts, matchesFilters, matchesQuery } from './matching.js';
 import { buildSeed } from '../../scripts/seed-data.mjs';
 import { AREAS } from '../../functions/src/lib/areas.js';
 import { claimLimit } from '../../functions/src/lib/reliability.js';
@@ -46,9 +46,11 @@ describe('scoreActivities golden tests', () => {
     const r = scoreActivities([soon], { ...prefs, windowStart: now, windowEnd: new Date(now.getTime() + 4 * 3600000) }, volunteer, [], AREAS, now);
     expect(r).toEqual([]);
   });
-  it('G7: no posts within 5 km → widens to 10 km and says so', () => {
-    const far = { ...demo, id: 'far', area: 'koramangala', lat: 12.995, lng: 77.6245 }; // ~8 km from Jayanagar
-    expect(findMatches([far], prefs, volunteer, [], AREAS, now)).toMatchObject({ radiusKm: 10, results: [{ post: { id: 'far' } }] });
+  it('G7 (D-016): only the chosen area — neighbouring and distant areas never show', () => {
+    const near = { ...demo, id: 'near', area: 'basavanagudi' };
+    const far = { ...demo, id: 'far', area: 'indiranagar' };
+    expect(findMatches([near, far], prefs, volunteer, [], AREAS, now)).toEqual({ results: [], error: null });
+    expect(ids(findMatches([near, far, demo], prefs, volunteer, [], AREAS, now).results)).toEqual(['post_demo_cleanup']);
   });
   it('returns at most 3 results', () => {
     const many = Array.from({ length: 6 }, (_, i) => ({ ...demo, id: `p${i}` }));
@@ -57,14 +59,64 @@ describe('scoreActivities golden tests', () => {
 });
 
 describe('nearbyPosts', () => {
-  it('lists published posts within 5 km, soonest first, and filters by type', () => {
-    const { list, radiusKm } = nearbyPosts(posts, 'jayanagar', AREAS, now);
-    expect(radiusKm).toBe(5);
+  it('lists only posts in the chosen area, soonest first, and filters by type', () => {
+    const { list } = nearbyPosts(posts, 'jayanagar', now);
+    expect(list.length).toBeGreaterThan(0);
+    expect(list.every((x) => x.post.area === 'jayanagar')).toBe(true);
     expect(list.map((x) => x.post.id)).toContain('post_demo_cleanup');
-    expect(list.map((x) => x.post.id)).not.toContain('post_sample_lake');
-    expect(nearbyPosts(posts, 'jayanagar', AREAS, now, { type: 'blood_camp' }).list.every((x) => x.post.type === 'blood_camp')).toBe(true);
+    expect(list.map((x) => x.post.startAt)).toEqual([...list.map((x) => x.post.startAt)].sort((a, b) => a - b));
+    expect(nearbyPosts(posts, 'jayanagar', now, { type: 'blood_camp' }).list.every((x) => x.post.type === 'blood_camp')).toBe(true);
   });
-  it('widens when nothing is nearby', () => {
-    expect(nearbyPosts(posts, 'kengeri', AREAS, now).radiusKm).toBeGreaterThan(5);
+  it('does not widen to other areas when the chosen area has nothing', () => {
+    expect(nearbyPosts(posts.filter((p) => p.area !== 'kengeri'), 'kengeri', now).list).toEqual([]);
+  });
+});
+
+describe('Explore filters (date, time of day, length)', () => {
+  const p = (start, end) => ({ type: 'cleanup_drive', startAt: new Date(`2026-12-12T${start}:00+05:30`), endAt: new Date(`2026-12-12T${end}:00+05:30`) });
+  it('date matches the IST calendar day, even just after midnight IST', () => {
+    expect(matchesFilters(p('07:00', '09:00'), { date: '2026-12-12' })).toBe(true);
+    expect(matchesFilters(p('00:30', '02:00'), { date: '2026-12-12' })).toBe(true); // 19:00 UTC the day before
+    expect(matchesFilters(p('07:00', '09:00'), { date: '2026-12-13' })).toBe(false);
+  });
+  it('time of day uses the IST start hour; edges go to the later bucket', () => {
+    expect(matchesFilters(p('11:59', '13:00'), { timeOfDay: 'morning' })).toBe(true);
+    expect(matchesFilters(p('12:00', '13:00'), { timeOfDay: 'afternoon' })).toBe(true);
+    expect(matchesFilters(p('17:00', '19:00'), { timeOfDay: 'evening' })).toBe(true);
+    expect(matchesFilters(p('17:00', '19:00'), { timeOfDay: 'afternoon' })).toBe(false);
+  });
+  it('length: up to 2 h, over 2 up to 4 h, over 4 h', () => {
+    expect(matchesFilters(p('07:00', '09:00'), { length: 'short' })).toBe(true);
+    expect(matchesFilters(p('07:00', '09:30'), { length: 'medium' })).toBe(true);
+    expect(matchesFilters(p('07:00', '11:00'), { length: 'medium' })).toBe(true);
+    expect(matchesFilters(p('07:00', '13:00'), { length: 'long' })).toBe(true);
+    expect(matchesFilters(p('07:00', '09:00'), { length: 'long' })).toBe(false);
+  });
+  it('filters combine, and empty filters match everything', () => {
+    expect(matchesFilters(p('07:00', '09:00'), {})).toBe(true);
+    expect(matchesFilters(p('07:00', '09:00'), { date: '2026-12-12', timeOfDay: 'morning', length: 'short', type: 'cleanup_drive' })).toBe(true);
+    expect(matchesFilters(p('07:00', '09:00'), { date: '2026-12-12', timeOfDay: 'evening' })).toBe(false);
+  });
+});
+
+describe('search (matchesQuery)', () => {
+  const areas = { jayanagar: { name: { en: 'Jayanagar', kn: 'ಜಯನಗರ' } } };
+  const p = { title: { en: 'Lake shore plastic pick-up', kn: 'ಕೆರೆ ದಡದ ಪ್ಲಾಸ್ಟಿಕ್ ಸಂಗ್ರಹ' }, venueName: 'Lake shore path (Sample)', ngoName: 'Hasiru Haadi Trust (Sample)', area: 'jayanagar' };
+  it('matches any field, case-insensitive, all words required, in any order', () => {
+    expect(matchesQuery(p, 'PLASTIC')).toBe(true);
+    expect(matchesQuery(p, 'hasiru lake')).toBe(true);
+    expect(matchesQuery(p, 'lake blood')).toBe(false);
+  });
+  it('matches Kannada text and area names', () => {
+    expect(matchesQuery(p, 'ಕೆರೆ')).toBe(true);
+    expect(matchesQuery(p, 'jayanagar', areas)).toBe(true);
+    expect(matchesQuery(p, 'ಜಯನಗರ', areas)).toBe(true);
+  });
+  it('an empty or blank query matches everything; missing fields are safe', () => {
+    expect(matchesQuery(p, '   ')).toBe(true);
+    expect(matchesQuery({}, 'lake')).toBe(false);
+  });
+  it('combines with the Explore filters', () => {
+    expect(matchesFilters({ ...p, startAt: new Date('2026-12-13T06:30:00+05:30'), endAt: new Date('2026-12-13T08:30:00+05:30') }, { query: 'lake', timeOfDay: 'evening' })).toBe(false);
   });
 });

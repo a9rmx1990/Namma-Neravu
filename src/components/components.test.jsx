@@ -40,3 +40,22 @@ describe.each(['en', 'kn'])('components in %s', (lang) => {
     expect(onDismiss).toHaveBeenCalled();
   });
 });
+
+describe('charts', () => {
+  beforeEach(() => i18n.changeLanguage('en'));
+  it('ChartCard switches to a table; LineChart shows a legend for 2 series; DonutChart prints values', async () => {
+    const { ChartCard, LineChart, DonutChart } = await import('./Charts.jsx');
+    const series = [{ key: 'a', label: 'Applications', values: [1, 3] }, { key: 'c', label: 'Confirmed', values: [0, 2] }];
+    render(
+      <ChartCard title="Weekly" table={{ head: ['Week', 'Applications', 'Confirmed'], rows: [['1 Dec', 1, 0], ['8 Dec', 3, 2]] }}>
+        <LineChart series={series} xLabels={['1 Dec', '8 Dec']} />
+      </ChartCard>,
+    );
+    expect(screen.getByText('Applications')).toBeInTheDocument(); // legend
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('charts.showTable') }));
+    expect(screen.getByRole('table')).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: '8 Dec' })).toBeInTheDocument();
+    render(<DonutChart data={[{ key: 'x', label: 'Clean-up', value: 3 }, { key: 'y', label: 'Blood camp', value: 1 }]} />);
+    expect(screen.getByText('3 · 75%')).toBeInTheDocument();
+  });
+});

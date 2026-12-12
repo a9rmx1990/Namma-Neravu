@@ -1,5 +1,3 @@
-import { AREAS } from './areas.js';
-
 export const DAILY_CAP = 3; // SKILL A12: never more than 3 notifications per user per day
 const IST_MS = 5.5 * 3600 * 1000;
 
@@ -17,12 +15,8 @@ export const isNewlyPublished = (before, after) =>
   after?.status === 'published' && !['published', 'full'].includes(before?.status) && !after.sample;
 
 /**
- * Volunteers to tell about a post: opted in, home cell = post cell (geohash 5) or home area = post area / a neighbour.
- * @param {{ area: string, geohash: string, createdBy?: string }} post @param {object[]} users
+ * Volunteers to tell about a post: opted in, home area = post area (D-016: same area only).
+ * @param {{ area: string, createdBy?: string }} post @param {object[]} users
  */
-export function newPostTargets(post, users) {
-  const areas = [post.area, ...(AREAS[post.area]?.neighbours ?? [])];
-  const cell = post.geohash?.slice(0, 5);
-  return users.filter((u) => u.role === 'volunteer' && u.notifyOptIn !== false && u.id !== post.createdBy
-    && ((cell && u.homeGeohash === cell) || areas.includes(u.homeArea)));
-}
+export const newPostTargets = (post, users) =>
+  users.filter((u) => u.role === 'volunteer' && u.notifyOptIn !== false && u.id !== post.createdBy && u.homeArea === post.area);

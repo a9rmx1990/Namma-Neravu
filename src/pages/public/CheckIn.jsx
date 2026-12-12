@@ -20,7 +20,7 @@ export default function CheckIn() {
   const claims = useMyClaims(user.uid);
   const [checkIn, { pending, error }] = useCall('checkIn');
   const [result, setResult] = useState(null);
-  const [postId, setPostId] = useState('');
+  const [postId, setPostId] = useState(params.get('post') ?? '');
   const [code, setCode] = useState('');
   const tried = useRef(false);
   const now = useMemo(() => new Date(), []);
@@ -32,8 +32,9 @@ export default function CheckIn() {
     }
   }, [token, checkIn]);
 
-  // Booked claims whose check-in window is open (start −30 min … end).
-  const open = claims.data.filter((c) => c.status === 'booked' && c.startAt - now <= 30 * 60000 && c.endAt >= now);
+  // Booked claims whose check-in window is open (start −30 min … end); demo switch (D-018): any time before the end.
+  const demo = import.meta.env.VITE_USE_EMULATORS === 'true' && import.meta.env.VITE_DEMO_ANYTIME_CHECKIN === 'true';
+  const open = claims.data.filter((c) => c.status === 'booked' && (demo || c.startAt - now <= 30 * 60000) && c.endAt >= now);
 
   return (
     <PageShell title={t('checkin.title')}>
@@ -47,6 +48,7 @@ export default function CheckIn() {
       ) : (
         <div className="flex flex-col gap-5">
           <ErrorNotice error={error} />
+          {demo && <Notice>{t('checkin.demoMode')}</Notice>}
           <p className="flex items-start gap-2 text-muted"><QrCode className="mt-0.5 h-5 w-5 shrink-0 text-blue" aria-hidden="true" />{t('checkin.scanHint')}</p>
           <form className="card flex flex-col gap-4" onSubmit={async (e) => { e.preventDefault(); setResult(await checkIn({ postId, manualCode: code.trim() })); }}>
             <h2 className="font-sans text-lg font-bold">{t('checkin.manualTitle')}</h2>

@@ -52,7 +52,7 @@ export function SlotCounter({ slots, slotsTaken }) {
 }
 
 const REASON_ICON = {
-  'match.reason.sameArea': MapPin, 'match.reason.nearby': MapPin, 'match.reason.fitsTime': Clock,
+  'match.reason.sameArea': MapPin, 'match.reason.fitsTime': Clock,
   'match.reason.skills': Sparkles, 'match.reason.language': Languages, 'match.reason.fewSlots': Footprints, 'match.reason.startsSoon': Clock3,
 };
 
@@ -76,7 +76,7 @@ export function ReasonChip({ reason }) {
 }
 
 /** Post summary card linking to the detail page. `reasons` adds match chips; `action` renders under the card body. */
-export default function PostCard({ post, distanceKm, reasons, rank, action }) {
+export default function PostCard({ post, reasons, rank, action }) {
   const { t, i18n } = useTranslation();
   const local = useLocal();
   return (
@@ -95,7 +95,6 @@ export default function PostCard({ post, distanceKm, reasons, rank, action }) {
         <span className="flex items-center gap-1.5">
           <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
           {post.venueName} · {areaName(post.area, i18n.language)}
-          {distanceKm != null && <span>· {t('common.km', { km: distanceKm.toFixed(1) })}</span>}
         </span>
       </div>
       {reasons?.length > 0 && (

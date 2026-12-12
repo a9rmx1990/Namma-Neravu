@@ -1,1 +1,1 @@
-{ "projects": { "default": "demo-namma-neravu" } }
+{ "projects": { "default": "demo-namma-neravu", "prod": "coderush-2ae2e" } }

@@ -1,7 +1,12 @@
 rules_version = '2';
-// S7: only NGO verification documents; uploader may write, only admins read.
+// S7: only NGO verification documents are uploaded; uploader may write, only admins read.
+// D-034: AI poster art (illustrations, never photos) is written only by generatePoster and is public to read.
 service firebase.storage {
   match /b/{bucket}/o {
+    match /posters/{ngoId}/{file} {
+      allow read: if true;
+      allow write: if false;
+    }
     match /ngo-docs/{uid}/{file} {
       allow write: if request.auth != null && request.auth.uid == uid
                    && request.resource.size < 5 * 1024 * 1024

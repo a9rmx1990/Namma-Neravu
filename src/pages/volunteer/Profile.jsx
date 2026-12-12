@@ -9,6 +9,8 @@ import { useAuth } from '../../hooks/useAuth.jsx';
 import { useCall } from '../../hooks/useCall.js';
 import { AREAS } from '../../../functions/src/lib/areas.js';
 import { SKILLS, LANGUAGES } from '../../../functions/src/lib/validation.js';
+import { AVAILABILITY_WINDOWS, AVAILABILITY_DAYS } from '../../../functions/src/lib/communityMap.js';
+import { formatDay } from '../../lib/format.js';
 
 /** Profile: area only, never live location (S11). */
 export default function Profile() {
@@ -17,7 +19,13 @@ export default function Profile() {
   const [form, setForm] = useState({
     displayName: profile.displayName ?? '', homeArea: profile.homeArea ?? 'jayanagar',
     skills: profile.skills ?? [], languages: profile.languages ?? ['en'], notifyOptIn: profile.notifyOptIn ?? true,
+    availability: { optIn: profile.availability?.optIn ?? false, windows: profile.availability?.windows ?? [] },
   });
+  // D-030: counted in the area's volunteer total for 14 days after the last save while opted in.
+  const confirmedAt = profile.availability?.optIn ? profile.availability.confirmedAt : null;
+  const until = confirmedAt ? new Date(confirmedAt.getTime() + AVAILABILITY_DAYS * 86400000) : null;
+  const expired = until && until < new Date();
+  const setAvailability = (patch) => setForm((f) => ({ ...f, availability: { ...f.availability, ...patch } }));
   const [save, { pending, error }] = useCall('updateProfile');
   const [saved, setSaved] = useState(false);
   const toggle = (key, v) => setForm((f) => ({ ...f, [key]: f[key].includes(v) ? f[key].filter((x) => x !== v) : [...f[key], v] }));
@@ -46,12 +54,36 @@ export default function Profile() {
           <input type="checkbox" className="h-5 w-5 accent-[var(--color-blue)]" checked={form.notifyOptIn} onChange={(e) => setForm({ ...form, notifyOptIn: e.target.checked })} />
           {t('profile.notify')}
         </label>
+        {profile.role === 'volunteer' && (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="label">{t('profile.availability.title')}</legend>
+            <label className="flex min-h-11 cursor-pointer items-center gap-3">
+              <input type="checkbox" className="h-5 w-5 accent-[var(--color-blue)]" checked={form.availability.optIn}
+                onChange={(e) => setAvailability({ optIn: e.target.checked, windows: e.target.checked ? form.availability.windows : [] })} />
+              {t('profile.availability.optIn')}
+            </label>
+            <p className="text-sm text-muted">{t('profile.availability.hint')}</p>
+            {form.availability.optIn && (
+              <div className="flex flex-wrap gap-2" role="group" aria-label={t('profile.availability.when')}>
+                {AVAILABILITY_WINDOWS.map((w) => (
+                  <ToggleChip key={w} pressed={form.availability.windows.includes(w)}
+                    onClick={() => setAvailability({ windows: form.availability.windows.includes(w) ? form.availability.windows.filter((x) => x !== w) : [...form.availability.windows, w] })}>
+                    {t(`community.window.${w}`)}
+                  </ToggleChip>
+                ))}
+              </div>
+            )}
+            {error?.fields?.includes('availability') && <Notice tone="error">{t('profile.availability.needsWindow')}</Notice>}
+            {until && !expired && <p className="text-sm text-muted">{t('profile.availability.until', { date: formatDay(until, i18n.language) })}</p>}
+            {expired && <Notice tone="error">{t('profile.availability.expired')}</Notice>}
+          </fieldset>
+        )}
         {saved && <Notice tone="success">{t('profile.saved')}</Notice>}
         <ErrorNotice error={error} />
         <button className="btn-primary" disabled={pending}>{pending ? t('common.wait') : t('common.save')}</button>
       </form>
       <div className="mt-8 flex flex-col gap-3 border-t border-line pt-6">
-        {profile.role === 'volunteer' && !profile.ngoId && <Link to="/ngo/onboarding" className="btn-secondary"><Building2 className="h-5 w-5" aria-hidden="true" />{t('profile.registerNgo')}</Link>}
+        {profile.role === 'volunteer' && <Link to="/ngo/onboarding" className="btn-secondary"><Building2 className="h-5 w-5" aria-hidden="true" />{t('profile.registerNgo')}</Link>}
         <button type="button" className="btn-secondary" onClick={signOut}><LogOut className="h-5 w-5" aria-hidden="true" />{t('profile.signOut')}</button>
       </div>
     </PageShell>

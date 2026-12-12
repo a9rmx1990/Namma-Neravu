@@ -1,12 +1,13 @@
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Users, CalendarDays, Clock, MapPin } from 'lucide-react';
+import { Users, CalendarDays, Clock, MapPin, Map as MapIcon } from 'lucide-react';
 import PageShell from '../../components/PageShell.jsx';
-import { StatTile, Spinner, Notice } from '../../components/ui.jsx';
+import { StatTile, Spinner } from '../../components/ui.jsx';
 import { useAuth } from '../../hooks/useAuth.jsx';
 import { useNgoClaims } from '../../hooks/useFirestore.js';
 import { formatHours } from '../../lib/format.js';
 
-/** Impact summary from confirmed claims. Need map is P2 (coming soon). */
+/** Impact summary from confirmed claims, plus the way into the Community Intelligence Map (D-030). */
 export default function Impact() {
   const { t } = useTranslation();
   const { profile } = useAuth();
@@ -22,7 +23,7 @@ export default function Impact() {
         <StatTile icon={Clock} value={formatHours(hours)} label={t('impact.hours')} />
         <StatTile icon={MapPin} value={new Set(confirmed.map((c) => c.area)).size} label={t('impact.areas')} />
       </div>
-      <Notice>{t('impact.needMapSoon')}</Notice>
+      <Link to="/ngo/community" className="btn-primary w-full"><MapIcon className="h-5 w-5" aria-hidden="true" />{t('community.open')}</Link>
     </PageShell>
   );
 }

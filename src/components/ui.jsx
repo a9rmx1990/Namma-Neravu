@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { BadgeCheck, CircleAlert, Info, LoaderCircle, CircleCheck } from 'lucide-react';
+import { BadgeCheck, CircleAlert, Info, LoaderCircle, CircleCheck, Search } from 'lucide-react';
 
 /** Logo: three people around an orange heart (UI_SPEC §1). */
 export function Logo({ className = 'h-9 w-9' }) {
@@ -88,6 +88,17 @@ export function Field({ label, htmlFor, hint, error, children }) {
 }
 
 /** Toggle chip for multi-select lists. */
+/** Search input with a screen-reader label and a search icon. */
+export function SearchBox({ id, label, placeholder, value, onChange }) {
+  return (
+    <div className="relative">
+      <label htmlFor={id} className="sr-only">{label}</label>
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" aria-hidden="true" />
+      <input id={id} type="search" className="input pl-10" placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} autoComplete="off" />
+    </div>
+  );
+}
+
 export function ToggleChip({ pressed, onClick, children }) {
   return (
     <button type="button" className="chip" aria-pressed={pressed} onClick={onClick}>

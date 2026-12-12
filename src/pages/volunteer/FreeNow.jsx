@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Sparkles, Search } from 'lucide-react';
 import PageShell from '../../components/PageShell.jsx';
 import PostCard, { areaName } from '../../components/PostCard.jsx';
+import PostsMap from '../../components/PostsMap.jsx';
 import { EmptyState, Notice, ToggleChip } from '../../components/ui.jsx';
 import { useAuth } from '../../hooks/useAuth.jsx';
 import { usePublishedPosts, useMyClaims } from '../../hooks/useFirestore.js';
-import { findMatches, ACTIVE_CLAIM, RADIUS_STEPS } from '../../lib/matching.js';
+import { findMatches, ACTIVE_CLAIM } from '../../lib/matching.js';
 import { timeWindows } from '../../lib/time.js';
 import { AREAS } from '../../../functions/src/lib/areas.js';
 import { SKILLS } from '../../../functions/src/lib/validation.js';
@@ -23,6 +25,8 @@ export default function FreeNow() {
   const [when, setWhen] = useState('satMorning');
   const [skills, setSkills] = useState(profile.skills ?? []);
   const [match, setMatch] = useState(null);
+  const [matchArea, setMatchArea] = useState(null); // the area the shown results were searched for
+  const navigate = useNavigate();
   const posts = usePublishedPosts();
   const claims = useMyClaims(user.uid);
   const now = useMemo(() => new Date(), []);
@@ -37,6 +41,7 @@ export default function FreeNow() {
     const events = (profile.reliability?.events ?? []).map((ev) => ({ ...ev, at: ev.at?.toDate ? ev.at.toDate() : new Date(ev.at) }));
     const volunteer = { skills, languages: profile.languages, claimLimit: claimLimit(reliabilityWeight(events, now)) };
     const w = windows[when];
+    setMatchArea(area);
     setMatch(findMatches(posts.data, { area, windowStart: w.start, windowEnd: w.end, skills }, volunteer, active, AREAS, now));
   };
 
@@ -72,15 +77,21 @@ export default function FreeNow() {
         <section aria-labelledby="fn-results" aria-live="polite">
           <h2 id="fn-results" className="mb-3 text-xl font-bold">{t('freeNow.results')}</h2>
           {match.error === 'CLAIM_LIMIT' && <Notice tone="error" className="mb-4">{t('error.CLAIM_LIMIT')}</Notice>}
-          {match.radiusKm > RADIUS_STEPS[0] && match.results.length > 0 && <Notice className="mb-4">{t('feed.widened', { km: match.radiusKm })}</Notice>}
           {match.results.length === 0 && !match.error ? (
             <EmptyState icon={Sparkles} title={t('freeNow.none')}>{t('freeNow.noneHint')}</EmptyState>
           ) : (
+            <>
+            <div className="mb-4 flex flex-col gap-2">
+              <PostsMap apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY} mapId={import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || 'DEMO_MAP_ID'}
+                posts={match.results.map((r) => r.post)} area={matchArea} numbered onOpen={(id) => navigate(`/post/${id}`)} />
+              <p className="text-sm text-muted">{t('freeNow.mapHint', { area: areaName(matchArea, i18n.language) })}</p>
+            </div>
             <ol className="flex flex-col gap-4">
               {match.results.map((r, i) => (
                 <li key={r.post.id}><PostCard post={livePost(r.post)} rank={i + 1} reasons={r.reasons} action={<ClaimButton post={livePost(r.post)} claimed={claimedIds.has(r.post.id)} />} /></li>
               ))}
             </ol>
+            </>
           )}
         </section>
       )}

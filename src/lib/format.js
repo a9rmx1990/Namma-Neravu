@@ -11,3 +11,5 @@ export const formatTime = (d, lang) => new Intl.DateTimeFormat(locale(lang), { t
 export const formatWhen = (start, end, lang) => `${formatDay(start, lang)} · ${formatTime(start, lang)} – ${formatTime(end, lang)}`;
 /** Hours, 1 decimal max: 3, 2.5 */
 export const formatHours = (h) => String(Math.round(h * 10) / 10);
+/** "12 Dec" */
+export const formatShortDate = (d, lang) => new Intl.DateTimeFormat(locale(lang), { timeZone: TZ, day: 'numeric', month: 'short', ...nu }).format(d);

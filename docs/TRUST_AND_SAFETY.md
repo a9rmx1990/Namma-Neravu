@@ -18,7 +18,7 @@
 
 ## 2. NGO verification
 1. NGO staff submit name, address, PAN, NITI Aayog Darpan ID and documents (registration certificate; 12A/80G optional).
-2. Status `pending`. NGO can save draft posts but cannot publish.
+2. Status `pending`. The applicant stays a volunteer: no NGO tools, no drafts, until an admin verifies the NGO; verifying makes them NGO staff (D-028).
 3. Admin reviews documents (PAN format, Darpan ID present, name match, address plausible).
 4. `verified` → staff get the `ngo_staff` role and can publish. `rejected` → reason shown.
 5. Admin can `suspend` an NGO; its published posts are hidden and booked volunteers are notified.

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Bell, X } from 'lucide-react';
 import { useLocal, areaName } from './PostCard.jsx';
-import { formatTime } from '../lib/format.js';
+import { formatDay, formatTime } from '../lib/format.js';
 
 const toDate = (v) => (v?.toDate ? v.toDate() : v);
 
@@ -16,6 +16,8 @@ export default function NotificationBanner({ items, onDismiss, pending }) {
     area: p.area && areaName(p.area, i18n.language),
     title: local(p.title),
     time: p.startAt && formatTime(toDate(p.startAt), i18n.language),
+    day: p.startAt && formatDay(toDate(p.startAt), i18n.language),
+    note: p.note,
   });
   return (
     <section aria-label={t('notify.label')} className="mb-4 rounded-2xl border border-line bg-blue-50 p-3" aria-live="polite">

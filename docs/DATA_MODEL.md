@@ -49,6 +49,7 @@ erDiagram
 | `skills` | string[] | Controlled list §4.2 |
 | `languages` | string[] | `en`, `kn`, `hi`, `ta`, `te`, `ml` |
 | `notifyOptIn` | bool | Default true |
+| `availability` | map? | `{ optIn, windows: ('evening'\|'satMorning'\|'sunMorning')[], confirmedAt }`: explicit opt-in to be counted in the area's volunteer total; counts for 14 days after `confirmedAt` (D-030). Written only by `updateProfile` |
 | `fcmTokens` | string[] | Device tokens |
 | `passport` | object | Written by functions: `{ confirmedHours, activities, areas[], badges[], updatedAt }` |
 | `reliability` | object | Private: `{ noShows30d, lateCancels30d }` (self + admin read only, S12) |
@@ -68,7 +69,10 @@ The phone number lives only in Firebase Auth, never in Firestore.
 | `area` | string | Area ID |
 | `lat`, `lng`, `geohash` | number, number, string | |
 | `status` | enum | `pending` · `verified` · `rejected` · `suspended` |
-| `verifiedAt`, `verifiedBy` | timestamp, uid | |
+| `verifiedAt`, `verifiedBy` | timestamp, uid | Last approval or reinstatement |
+| `reviewNote` | string | Admin's reason for the last decision (required for rejected/suspended), shown to the NGO; no contact details |
+| `reviewedAt`, `reviewedBy` | timestamp, uid | Last admin decision |
+| `resubmittedAt` | timestamp? | Set when a rejected NGO resubmits (D-024) |
 | `staffUids` | string[] | |
 | `sample` | bool | true for seed data (S9) |
 
@@ -91,6 +95,7 @@ The phone number lives only in Firebase Auth, never in Firestore.
 | `languages` | string[] | Languages spoken at the activity |
 | `partnerBloodCentre` | string? | Required for `blood_camp` (S4) |
 | `safetyChecklist` | string[] | e.g. `gloves`, `water`, `closed_shoes`, `guardian_for_minors` |
+| `posterPath` | string \| null | Cloud Storage path of AI poster art, always `posters/{ngoId}/…` of the post's own NGO (D-034); public-read, written only by `generatePoster` |
 | `requestId` | string? | Linked request |
 | `status` | enum | `draft` · `published` · `full` · `closed` · `cancelled` |
 | `createdBy`, `createdAt`, `updatedAt` | | |
@@ -118,18 +123,25 @@ Public tracking (`trackRequest`) returns only `{ category, area, status, updated
 | `status` | enum | `booked` · `cancelled` · `checked_in` · `checked_out` · `confirmed` · `no_show` |
 | `cancelType` | enum? | `free` (≥ 3 h before) · `late` (< 3 h) |
 | `bookedAt`, `checkedInAt`, `checkedOutAt`, `confirmedAt` | timestamp? | |
+| `decidedAt` | timestamp? | When the NGO marked the claim `confirmed` or `no_show`; the volunteer's app shows the result popup once (D-023) |
 | `hours` | number | Set on confirm: `min(actual, 8)` (S8) |
 | `confirmedBy` | uid? | |
 
 Unique active claim per (`postId`, `uid`), enforced in `claimSlot`.
 
 ### 3.6 `needMap/{areaId}`
-`{ openRequests: number, byCategory: { cleanup: n, ... }, updatedAt }`, recomputed every 30 min.
+`{ areaId, openRequests: number, byCategory: { cleanup: n, ... }, updatedAt }`, recomputed every 30 min; every area is written each run (zeros included). Public read.
+
+`volunteerMap/{areaId}`: `{ areaId, availableVolunteers: number|null, suppressed: bool, byWindow: { evening, satMorning, sunMorning }|null, updatedAt }`. Fewer than 3 opted-in volunteers → `suppressed: true`, `availableVolunteers: null` (no number stored); `byWindow` only when every window is 0 or ≥ 3. NGO staff + admin read.
+
+`communityMapSnapshots/{YYYY-MM-DD}` (IST day): `{ day, areas: { [areaId]: { openRequests, availableVolunteers|null } }, createdAt }`, kept 90 days. NGO staff + admin read (D-030).
+
+`communityInsights/{view}_{category}_{needMapMs}_{volunteerMapMs}_{weekAgoDay|none}`: `{ insight, source, view, category, dataAsOf, createdAt }`, the checked AI answer for one data version. `insightUsage/{ngoId|adminUid}_{YYYY-MM-DD}`: `{ count, day, updatedAt }`, uncached narrator calls that IST day. Both functions-only, no client access; `npm run seed` clears them (D-031).
 
 ### 3.7 `auditLog/{id}`
 | Field | Notes |
 |---|---|
-| `event` | `ngo_verified`, `post_published`, `claim_booked`, `claim_cancelled`, `checked_in`, `checked_out`, `attendance_confirmed`, `request_status_changed` |
+| `event` | `ngo_submitted` (meta `resubmitted`), `ngo_verified` (meta `from`, `decision`, `note`, `postsCancelled`), `post_published`, `post_updated`, `post_cancelled`, `capacity_changed`, `claim_booked`, `claim_cancelled`, `checked_in`, `checked_out`, `attendance_confirmed`, `request_status_changed` |
 | `actorUid`, `subjectId`, `ngoId` | |
 | `at` | timestamp |
 | `meta` | small object (no personal contact data) |
@@ -159,6 +171,8 @@ Append-only (S10). Retained for a fixed period set by the team (e.g. 1 year), th
 - `claims`: read by owner, staff of the NGO, admin; client writes denied.
 - `auditLog`: admin read; all client writes denied.
 - `needMap`, `areas`: public read; client writes denied.
+- `volunteerMap`, `communityMapSnapshots`: NGO staff + admin read; client writes denied.
+- `communityInsights`, `insightUsage`: no client reads or writes (no rule matches).
 
 ## 6. Seed conventions (`scripts/seed.mjs`)
 - Every NGO, user and request has `sample: true`; display names end with "(Sample)".

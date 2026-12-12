@@ -2,7 +2,11 @@ rules_version = '2';
 // Deny-all baseline. Clients only read; every sensitive write goes through Cloud Functions (ARCHITECTURE §3.1).
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
+    // D-025, D-027: only a +91 phone sign-in counts (matches functions/src/verify.js).
+    function signedIn() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'phone'
+        && request.auth.token.phone_number.matches('^[+]91[6-9][0-9]{9}$');
+    }
     function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
     function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
     function isAdmin() { return hasProfile() && me().role == 'admin'; }
@@ -20,7 +24,8 @@ service cloud.firestore {
     match /ngos/{ngoId} {
       allow read: if true;
       match /private/{doc} {
-        allow read: if isStaffOf(ngoId) || isAdmin();
+        // the applicant too (still a volunteer until verified, D-028): a rejected NGO's form is refilled from here
+        allow read: if (hasProfile() && me().ngoId == ngoId) || isAdmin();
       }
     }
 
@@ -44,6 +49,10 @@ service cloud.firestore {
     }
 
     match /needMap/{areaId} { allow read: if true; }
+    // D-030: volunteer aggregates (small groups hold no number) and their daily snapshots: NGO staff + admin only.
+    function mapReader() { return hasProfile() && me().role in ['ngo_staff', 'admin']; }
+    match /volunteerMap/{areaId} { allow read: if mapReader(); }
+    match /communityMapSnapshots/{day} { allow read: if mapReader(); }
     match /areas/{areaId} { allow read: if true; }
   }
 }

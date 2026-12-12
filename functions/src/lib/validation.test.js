@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validatePost, validateRequest, validateNgo, containsContact } from './validation.js';
+import { validatePost, missingForPublish, validateRequest, validateNgo, containsContact, isIndianPhoneSignIn } from './validation.js';
 
 const verified = { status: 'verified' };
 const base = {
@@ -48,9 +48,37 @@ describe('validateRequest / validateNgo', () => {
     expect(validateRequest({ category: 'cleanup', area: 'jayanagar', description: 'ring 9876543210' })).toBe('CONTACT_DETAILS_NOT_ALLOWED');
     expect(validateRequest({ category: 'x', area: 'jayanagar', description: 'a' })).toBe('INVALID_INPUT');
   });
-  it('checks PAN pattern', () => {
+  it('checks PAN and Darpan ID patterns (D-029)', () => {
     const ngo = { name: 'A (Sample)', pan: 'ABCDE1234F', darpanId: 'KA/2026/0000001', address: 'x', area: 'jayanagar' };
     expect(validateNgo(ngo)).toEqual([]);
-    expect(validateNgo({ ...ngo, pan: 'abcde1234f' })).toEqual(['pan']);
+    for (const pan of ['abcde1234f', 'ABCD1234F', 'ABCDE12345', 'ABCDE1234FG', ' ABCDE1234F', '', undefined]) {
+      expect(validateNgo({ ...ngo, pan })).toEqual(['pan']);
+    }
+    for (const darpanId of ['KA/1', 'ka/2026/0000001', 'KAR/2026/0000001', 'KA/26/0000001', 'KA/2026/000001', 'KA-2026-0000001', 'KA/2026/SAMPLE1', '', undefined]) {
+      expect(validateNgo({ ...ngo, darpanId })).toEqual(['darpanId']);
+    }
+  });
+});
+
+describe('isIndianPhoneSignIn (D-025)', () => {
+  const tok = (provider, phone) => ({ firebase: { sign_in_provider: provider }, phone_number: phone });
+  it('accepts a phone sign-in with a +91 mobile number', () => expect(isIndianPhoneSignIn(tok('phone', '+919000000001'))).toBe(true));
+  it('rejects other providers, other countries, landlines and missing claims', () => {
+    expect(isIndianPhoneSignIn(tok('custom', '+919000000001'))).toBe(false);
+    expect(isIndianPhoneSignIn(tok('anonymous'))).toBe(false);
+    expect(isIndianPhoneSignIn(tok('phone', '+14155550100'))).toBe(false);
+    expect(isIndianPhoneSignIn(tok('phone', '+915000000001'))).toBe(false);
+    expect(isIndianPhoneSignIn({ phone_number: '+919000000001' })).toBe(false); // no firebase claim
+    expect(isIndianPhoneSignIn(null)).toBe(false);
+    expect(isIndianPhoneSignIn({ firebase: { sign_in_provider: 'google.com' }, email_verified: true })).toBe(false); // D-027: no Google
+  });
+});
+
+describe('missingForPublish (D-035)', () => {
+  const full = { title: { en: 'Lake clean-up', kn: 'ಕೆರೆ ಸ್ವಚ್ಛತೆ' }, description: { en: 'Pick plastic.', kn: 'ಪ್ಲಾಸ್ಟಿಕ್ ತೆಗೆಯಿರಿ.' }, safetyChecklist: ['gloves'], skills: ['cleanup'], languages: ['kn'] };
+  it('is empty when every field is filled', () => expect(missingForPublish(full)).toEqual([]));
+  it('lists every empty field in form order', () => {
+    expect(missingForPublish({ title: { en: 'x' }, description: { en: ' ' }, safetyChecklist: [], skills: [] }))
+      .toEqual(['titleKn', 'description', 'descriptionKn', 'safetyChecklist', 'skills', 'languages']);
   });
 });

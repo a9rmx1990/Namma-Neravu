@@ -24,6 +24,8 @@ export default function PostAttendance() {
   const [done, setDone] = useState(null);
   if (claims.loading || post.loading) return <PageShell back="/ngo"><Spinner /></PageShell>;
   const open = claims.data.filter((c) => OPEN.includes(c.status));
+  const decided = claims.data.filter((c) => ['confirmed', 'no_show'].includes(c.status)).length; // confirmed one by one (popup)
+  const canFinish = open.length === 0 && decided > 0 && ['published', 'full'].includes(post.data?.status) && !done;
   const outcome = (c) => choice[c.id] ?? (c.status === 'booked' ? 'absent' : 'helped');
   const submit = async () => {
     const res = await confirm({ postId: id, outcomes: open.map((c) => ({ claimId: c.id, outcome: outcome(c) })) });
@@ -33,7 +35,18 @@ export default function PostAttendance() {
     <PageShell title={t('attendance.title')} back="/ngo">
       {post.data && <p className="mb-4 font-bold text-navy">{local(post.data.title)}</p>}
       {done && <Notice tone="success" className="mb-4">{t('attendance.done', { confirmed: done.confirmed, absent: done.noShows })}</Notice>}
-      {open.length === 0 ? <EmptyState title={t('attendance.empty')} /> : (
+      {open.length === 0 ? (
+        <>
+          <EmptyState title={t('attendance.empty')} />
+          {canFinish && (
+            <div className="mt-4 flex flex-col gap-3">
+              <p className="text-sm text-muted">{t('attendance.finishHint')}</p>
+              <ErrorNotice error={error} />
+              <button type="button" className="btn-success w-full" disabled={pending} onClick={submit}>{pending ? t('common.wait') : t('attendance.finish')}</button>
+            </div>
+          )}
+        </>
+      ) : (
         <>
           <ul className="mb-5 flex flex-col gap-3">
             {open.map((c) => (

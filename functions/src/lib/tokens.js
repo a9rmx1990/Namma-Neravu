@@ -17,10 +17,11 @@ export function signCheckinToken({ postId, startAt, endAt }, secret) {
 }
 
 /**
- * Verify signature and window. @returns {{ postId: string }}
+ * Verify signature and window. `anyTimeBeforeEnd` (demo switch, D-018) skips only the opening time.
+ * @returns {{ postId: string }}
  * @throws {AppError} TOKEN_INVALID | TOKEN_EXPIRED
  */
-export function verifyCheckinToken(token, secret, now) {
+export function verifyCheckinToken(token, secret, now, { anyTimeBeforeEnd = false } = {}) {
   const [p, s] = String(token ?? '').split('.');
   if (!p || !s) throw new AppError('TOKEN_INVALID');
   const payload = Buffer.from(p, 'base64url').toString();
@@ -29,7 +30,7 @@ export function verifyCheckinToken(token, secret, now) {
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) throw new AppError('TOKEN_INVALID');
   const [postId, from, to] = payload.split('.');
   const t = now.getTime();
-  if (t < Number(from) || t > Number(to)) throw new AppError('TOKEN_EXPIRED');
+  if ((!anyTimeBeforeEnd && t < Number(from)) || t > Number(to)) throw new AppError('TOKEN_EXPIRED');
   return { postId };
 }
 
@@ -39,7 +40,7 @@ export function manualCode(postId, secret) {
   return Array.from(bytes.subarray(0, 6), (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('');
 }
 
-/** True when `now` is inside the check-in window for a post. */
-export function inCheckinWindow({ startAt, endAt }, now) {
-  return now.getTime() >= startAt.getTime() - EARLY_MS && now.getTime() <= endAt.getTime();
+/** True when `now` is inside the check-in window for a post (`anyTimeBeforeEnd`: demo switch, D-018). */
+export function inCheckinWindow({ startAt, endAt }, now, { anyTimeBeforeEnd = false } = {}) {
+  return (anyTimeBeforeEnd || now.getTime() >= startAt.getTime() - EARLY_MS) && now.getTime() <= endAt.getTime();
 }

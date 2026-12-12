@@ -31,4 +31,11 @@ describe('check-in tokens', () => {
     expect(inCheckinWindow(post, at('06:30'))).toBe(true);
     expect(inCheckinWindow(post, at('06:00'))).toBe(false);
   });
+  it('demo switch (D-018) skips only the opening time, never the end', () => {
+    const token = signCheckinToken({ postId: 'p1', ...post }, secret);
+    expect(verifyCheckinToken(token, secret, at('06:00'), { anyTimeBeforeEnd: true })).toEqual({ postId: 'p1' });
+    expect(() => verifyCheckinToken(token, secret, at('10:01'), { anyTimeBeforeEnd: true })).toThrow('TOKEN_EXPIRED');
+    expect(inCheckinWindow(post, at('06:00'), { anyTimeBeforeEnd: true })).toBe(true);
+    expect(inCheckinWindow(post, at('10:01'), { anyTimeBeforeEnd: true })).toBe(false);
+  });
 });

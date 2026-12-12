@@ -18,7 +18,9 @@ import ShowQr from './pages/ngo/ShowQr.jsx';
 import PostAttendance from './pages/ngo/PostAttendance.jsx';
 import Impact from './pages/ngo/Impact.jsx';
 import Onboarding from './pages/ngo/Onboarding.jsx';
+import CommunityIntelligence from './pages/ngo/CommunityIntelligence.jsx';
 import NgoReview from './pages/admin/NgoReview.jsx';
+import NgoDetail from './pages/admin/NgoDetail.jsx';
 
 import { homeFor } from './lib/roles.js';
 
@@ -50,11 +52,14 @@ export const routes = [
   { path: '/ngo', element: guard(<Dashboard />, NGO) },
   { path: '/ngo/requests', element: guard(<Requests />, NGO) },
   { path: '/ngo/new-post', element: guard(<NewPost />, NGO) },
+  { path: '/ngo/post/:id/edit', element: guard(<NewPost />, NGO) },
   { path: '/ngo/post/:id/qr', element: guard(<ShowQr />, NGO) },
   { path: '/ngo/post/:id/attendance', element: guard(<PostAttendance />, NGO) },
   { path: '/ngo/impact', element: guard(<Impact />, NGO) },
+  { path: '/ngo/community', element: guard(<CommunityIntelligence />, ['ngo_staff', 'admin']) },
   { path: '/ngo/onboarding', element: guard(<Onboarding />) },
   { path: '/admin/ngos', element: guard(<NgoReview />, ['admin']) },
+  { path: '/admin/ngos/:id', element: guard(<NgoDetail />, ['admin']) },
   { path: '*', element: <Navigate to="/" replace /> },
 ];
 

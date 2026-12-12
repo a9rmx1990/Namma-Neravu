@@ -1,6 +1,5 @@
 import { db, requireUser, snapData } from './db.js';
 import { buildNotification, underDailyCap, istDayStart, isNewlyPublished, newPostTargets } from './lib/notify.js';
-import { AREAS } from './lib/areas.js';
 
 /**
  * Write an in-app notification to `users/{uid}/notifications` unless the user already got the daily cap (SKILL A12).
@@ -26,19 +25,13 @@ export async function markNotificationsRead(_data, ctx) {
 }
 
 /**
- * Trigger handler for `posts/{id}` writes: when a post becomes published, tell nearby opted-in volunteers.
+ * Trigger handler for `posts/{id}` writes: when a post becomes published, tell opted-in volunteers whose home area is the post area.
  * @param {object|null} before @param {object|null} after (with `id`) @param {Date} now
  */
 export async function onPostPublished(before, after, now) {
   if (!isNewlyPublished(before, after)) return { notified: 0 };
-  const areas = [after.area, ...(AREAS[after.area]?.neighbours ?? [])];
-  const users = db.collection('users');
-  const [byArea, byCell] = await Promise.all([
-    users.where('homeArea', 'in', areas).get(),
-    users.where('homeGeohash', '==', after.geohash.slice(0, 5)).get(),
-  ]);
-  const found = new Map([...byArea.docs, ...byCell.docs].map((d) => [d.id, snapData(d)]));
-  const targets = newPostTargets(after, [...found.values()]);
+  const users = await db.collection('users').where('homeArea', '==', after.area).get();
+  const targets = newPostTargets(after, users.docs.map(snapData));
   let notified = 0;
   for (const u of targets) {
     if (await notify(u.id, 'newPost', { postId: after.id, type: after.type, area: after.area, title: after.title }, now)) notified += 1;

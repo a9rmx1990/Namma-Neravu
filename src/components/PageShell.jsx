@@ -4,6 +4,8 @@ import { Compass, Sparkles, ListChecks, Award, LayoutDashboard, Inbox, CirclePlu
 import LanguageToggle from './LanguageToggle.jsx';
 import { Logo } from './ui.jsx';
 import NotificationBanner from './NotificationBanner.jsx';
+import CheckoutPrompt from './CheckoutPrompt.jsx';
+import ResultPrompt from './ResultPrompt.jsx';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { useNotifications } from '../hooks/useFirestore.js';
 import { useCall } from '../hooks/useCall.js';
@@ -54,6 +56,8 @@ export default function PageShell({ title, back, actions, children, wide = false
           </div>
         )}
         <NotificationBanner items={notes} onDismiss={() => markRead({})} pending={pending} />
+        {profile?.role === 'ngo_staff' && profile.ngoId && <CheckoutPrompt ngoId={profile.ngoId} />}
+        {profile?.role === 'volunteer' && <ResultPrompt uid={profile.id} />}
         {children}
       </main>
       {nav && (

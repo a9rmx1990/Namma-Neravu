@@ -9,7 +9,7 @@ import { useMyClaims } from '../../hooks/useFirestore.js';
 import { formatWhen, formatHours } from '../../lib/format.js';
 
 // S12: no-shows and cancellations are not listed; only positive or pending states.
-const SECTIONS = [['upcoming', ['booked']], ['checkedIn', ['checked_in']], ['awaiting', ['checked_out']], ['completed', ['confirmed']]];
+const SECTIONS = [['upcoming', ['booked']], ['waitlisted', ['waitlisted']], ['checkedIn', ['checked_in']], ['awaiting', ['checked_out']], ['completed', ['confirmed']]];
 
 export default function MyClaims() {
   const { t, i18n } = useTranslation();

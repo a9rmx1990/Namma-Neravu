@@ -2,6 +2,12 @@ import { db, requireUser, getOrThrow, snapData, audit } from './db.js';
 import { AppError, ensure } from './lib/errors.js';
 import { signCheckinToken, verifyCheckinToken, manualCode, inCheckinWindow } from './lib/tokens.js';
 
+/**
+ * Demo-only switch (D-018): check-in opens any time before the end. Needs BOTH the Functions emulator
+ * (FUNCTIONS_EMULATOR, set by firebase-tools) and DEMO_ANYTIME_CHECKIN=true in functions/.env.local. Never in production.
+ */
+export const demoAnytimeCheckin = () => process.env.FUNCTIONS_EMULATOR === 'true' && process.env.DEMO_ANYTIME_CHECKIN === 'true';
+
 function secret() {
   const s = process.env.CHECKIN_SECRET;
   if (!s) throw new Error('CHECKIN_SECRET is not configured');
@@ -21,8 +27,9 @@ export async function issueCheckinToken({ postId }, ctx) {
 /** Volunteer checks in with a scanned token or the manual code. */
 export async function checkIn({ token, postId: givenPostId, manualCode: code }, ctx) {
   let postId;
+  const window = { anyTimeBeforeEnd: demoAnytimeCheckin() };
   if (token) {
-    ({ postId } = verifyCheckinToken(token, secret(), ctx.now));
+    ({ postId } = verifyCheckinToken(token, secret(), ctx.now, window));
   } else {
     postId = givenPostId;
     ensure(typeof postId === 'string' && code && String(code).toUpperCase() === manualCode(postId, secret()), 'TOKEN_INVALID');
@@ -30,13 +37,14 @@ export async function checkIn({ token, postId: givenPostId, manualCode: code }, 
   return db.runTransaction(async (tx) => {
     await requireUser(ctx, null, tx);
     const post = await getOrThrow(`posts/${postId}`, 'POST_NOT_FOUND', tx);
-    ensure(inCheckinWindow(post, ctx.now), 'TOKEN_EXPIRED');
+    ensure(inCheckinWindow(post, ctx.now, window), 'TOKEN_EXPIRED');
     const snap = await tx.get(db.collection('claims').where('postId', '==', postId).where('uid', '==', ctx.uid));
     const claims = snap.docs.map(snapData);
     if (claims.some((c) => ['checked_in', 'checked_out', 'confirmed'].includes(c.status))) throw new AppError('ALREADY_CHECKED_IN');
     const claim = claims.find((c) => c.status === 'booked');
     ensure(claim, 'NOT_BOOKED');
-    tx.update(db.doc(`claims/${claim.id}`), { status: 'checked_in', checkedInAt: ctx.now });
+    // Demo early check-in is recorded as arriving at the start, so hours stay the planned time (S8).
+    tx.update(db.doc(`claims/${claim.id}`), { status: 'checked_in', checkedInAt: ctx.now < post.startAt ? post.startAt : ctx.now });
     audit(tx, 'checked_in', { actorUid: ctx.uid, subjectId: claim.id, ngoId: post.ngoId, meta: { postId } }, ctx.now);
     return { claimId: claim.id, status: 'checked_in', postTitle: post.title };
   });

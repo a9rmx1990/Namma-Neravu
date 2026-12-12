@@ -25,8 +25,7 @@ export default function ShowQr() {
       if (res) setQr({ ...res, img: await QRCode.toDataURL(`${window.location.origin}${res.url}`, { width: 320, margin: 1, color: { dark: '#0F2949' } }) });
     });
   }, [id, issue]);
-  const checkedIn = claims.data.filter((c) => ['checked_in', 'checked_out', 'confirmed'].includes(c.status)).length;
-  const booked = claims.data.filter((c) => c.status !== 'cancelled').length;
+  const count = (statuses) => claims.data.filter((c) => statuses.includes(c.status)).length;
   return (
     <PageShell title={t('qr.title')} back="/ngo">
       <ErrorNotice error={error} />
@@ -40,7 +39,7 @@ export default function ShowQr() {
             <p className="text-sm text-muted">{t('qr.manual')}</p>
             <p className="font-mono text-4xl font-bold tracking-[0.3em] text-navy">{qr.manualCode}</p>
           </div>
-          <p aria-live="polite" className="rounded-full bg-green-50 px-4 py-2 font-bold text-green-700">{t('qr.checkedIn', { count: checkedIn, total: booked })}</p>
+          <p aria-live="polite" className="rounded-full bg-green-50 px-4 py-2 font-bold text-green-700">{t('ngo.liveCounts', { booked: count(['booked', 'checked_in', 'checked_out', 'confirmed']), checkedIn: count(['checked_in', 'checked_out', 'confirmed']) })}</p>
           <p className="max-w-sm text-sm text-muted">{t('qr.window')}</p>
         </div>
       )}

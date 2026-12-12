@@ -7,7 +7,7 @@ const ok = (over = {}) => () => assertCanClaim({ post, activeClaims: [], weight:
 
 describe('assertCanClaim', () => {
   it('allows an open post', () => expect(ok()).not.toThrow());
-  it('POST_FULL when no slots', () => expect(ok({ post: { ...post, slotsTaken: 20 } })).toThrow('POST_FULL'));
+  it('a full post still accepts applications (waitlist, D-019)', () => expect(ok({ post: { ...post, slotsTaken: 20, status: 'full' } })).not.toThrow());
   it('POST_NOT_OPEN for drafts and started posts', () => {
     expect(ok({ post: { ...post, status: 'draft' } })).toThrow('POST_NOT_OPEN');
     expect(ok({ now: new Date('2026-12-12T08:00:00+05:30') })).toThrow('POST_NOT_OPEN');
@@ -36,6 +36,10 @@ describe('hoursFor (S8)', () => {
   it('uses planned duration when no check-out', () => expect(hoursFor({}, post)).toBe(3));
   it('uses actual time when known', () => {
     expect(hoursFor({ checkedInAt: new Date('2026-12-12T07:10:00+05:30'), checkedOutAt: new Date('2026-12-12T09:10:00+05:30') }, post)).toBe(2);
+  });
+  it('falls back to planned duration when check-out is not after check-in', () => {
+    const t = new Date('2026-12-12T07:00:00+05:30');
+    expect(hoursFor({ checkedInAt: t, checkedOutAt: new Date(t.getTime() - 60000) }, post)).toBe(3);
   });
   it('caps at 8 hours', () => {
     expect(hoursFor({}, { startAt: new Date('2026-12-12T06:00:00+05:30'), endAt: new Date('2026-12-12T20:00:00+05:30') })).toBe(8);

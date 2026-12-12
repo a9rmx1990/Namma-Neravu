@@ -5,13 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:sms": "vite --mode firebase",
+    "build:deploy": "vite build --mode deploy",
     "build": "vite build",
     "preview": "vite preview",
     "emulators": "firebase emulators:start --only auth,firestore,functions,storage --project demo-namma-neravu",
+    "emulators:sms": "firebase emulators:start --only firestore,functions,storage --project coderush-2ae2e",
     "seed": "node scripts/seed.mjs",
+    "seed:sms": "SEED_PROJECT=coderush-2ae2e node scripts/seed.mjs",
     "lint": "eslint src functions/src scripts tests",
     "test": "vitest run --project unit",
-    "test:integration": "firebase emulators:exec --only auth,firestore --project demo-namma-neravu \"vitest run --project integration\"",
+    "test:integration": "firebase emulators:exec --only auth,firestore,storage --project demo-namma-neravu \"vitest run --project integration\"",
     "test:functions": "npm run test:integration",
     "test:rules": "npm run test:integration",
     "check:i18n": "node scripts/check-i18n.mjs",
@@ -19,6 +23,7 @@
     "check": "npm run lint && npm run test && npm run test:integration && npm run build && npm run check:i18n && npm run check:data"
   },
   "dependencies": {
+    "@vis.gl/react-google-maps": "^1.10.2",
     "firebase": "^13.5.0",
     "geofire-common": "^6.0.0",
     "i18next": "^27.2.12",

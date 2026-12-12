@@ -81,7 +81,7 @@ Then **log** the decision if it came from rung 4–6 (§2.4) and continue.
 | State | React context + `useReducer` per domain; Firestore listeners in hooks |
 | Forms | Controlled components + small validation helpers in `src/lib/validation.js` |
 | i18n | `react-i18next`, keys in `src/i18n/en.json` and `kn.json` |
-| Maps | Leaflet + `react-leaflet` + OpenStreetMap tiles |
+| Maps | Google Maps JS API via `@vis.gl/react-google-maps` (D-030); key in git-ignored `.env.*.local`; no key → area list |
 | Geocoding | Nominatim, called **once** when a post or NGO address is saved; result cached in Firestore |
 | Nearby search | `geofire-common` geohash queries |
 | QR generation | `qrcode` npm package (client) |

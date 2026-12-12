@@ -4,9 +4,15 @@ import { db } from '../firebase.js';
 
 /** Snapshot → plain object with Timestamps converted to Dates. */
 export function fromFirestore(snap) {
-  const out = { id: snap.id };
-  for (const [k, v] of Object.entries(snap.data())) out[k] = v?.toDate ? v.toDate() : v;
-  return out;
+  return { id: snap.id, ...toDates(snap.data()) };
+}
+
+/** Timestamps → Dates at any depth (e.g. users.availability.confirmedAt); other Firestore types are left as they are. */
+function toDates(v) {
+  if (v?.toDate) return v.toDate();
+  if (Array.isArray(v)) return v.map(toDates);
+  if (v && Object.getPrototypeOf(v) === Object.prototype) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, toDates(x)]));
+  return v;
 }
 
 /** Live listener for a query/doc built by `make()`; re-subscribes when `key` changes. `make` returning null skips. */
@@ -51,8 +57,18 @@ export const useNgoClaims = (ngoId, postId) =>
 /** The user's unread in-app notifications, newest first. */
 export const useNotifications = (uid) =>
   useLive(() => (uid ? query(collection(db, 'users', uid, 'notifications'), where('read', '==', false), orderBy('createdAt', 'desc')) : null), `notifications:${uid}`);
-export const usePendingNgos = () =>
-  useLive(() => query(collection(db, 'ngos'), where('status', '==', 'pending')), 'ngos:pending');
+/** Admin: every NGO (tabs count all four statuses). */
+// Community map (D-030): aggregate docs only; volunteerMap/snapshots are readable by NGO staff + admin.
+export const useNeedMap = () => useLive(() => collection(db, 'needMap'), 'needMap');
+export const useVolunteerMap = () => useLive(() => collection(db, 'volunteerMap'), 'volunteerMap');
+export const useMapSnapshot = (day) => useLive(() => doc(db, 'communityMapSnapshots', day), `snapshot:${day}`, true);
+export const useAllNgos = () => useLive(() => collection(db, 'ngos'), 'ngos:all');
+// shortcut: admin analytics listen to whole collections; move to a scheduled server-side aggregate past a few thousand claims.
+export const useAllPosts = () => useLive(() => collection(db, 'posts'), 'posts:all');
+export const useAllClaims = () => useLive(() => collection(db, 'claims'), 'claims:all');
+/** Admin: audit entries about one NGO (decisions and resubmissions), unsorted. */
+export const useNgoAudit = (ngoId) =>
+  useLive(() => (ngoId ? query(collection(db, 'auditLog'), where('subjectId', '==', ngoId)) : null), `audit:${ngoId}`);
 
 /** One-shot read of an NGO's private details (admin/staff only). */
 export async function getNgoPrivate(ngoId) {

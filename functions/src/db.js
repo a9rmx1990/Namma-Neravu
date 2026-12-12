@@ -40,3 +40,11 @@ export async function getOrThrow(path, code, tx) {
 export function audit(writer, event, { actorUid, subjectId, ngoId = null, meta = {} }, now) {
   writer.set(db.collection('auditLog').doc(), { event, actorUid, subjectId, ngoId, meta, at: now });
 }
+
+/** Staff of a rejected or suspended NGO may not log or link requests (D-024). Pending NGOs still may (they can save drafts too). */
+export async function requireActiveNgo(user, tx) {
+  const ref = db.doc(`ngos/${user.ngoId}`);
+  const ngo = snapData(await (tx ? tx.get(ref) : ref.get()));
+  ensure(ngo && ['pending', 'verified'].includes(ngo.status), 'NGO_NOT_VERIFIED');
+  return ngo;
+}

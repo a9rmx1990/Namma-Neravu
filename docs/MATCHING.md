@@ -1,5 +1,7 @@
 # Matching — feed and "I'm free now"
 
+> **Superseded in part by D-016:** activities are matched by **exact area** only. The radius steps (5/10/20 km), neighbour-area reason and distance penalty below are no longer used.
+
 > Rule-based, deterministic, explainable. No AI model (DECISIONS D-004).
 
 ## 1. Two ways to find activities
